@@ -208,7 +208,8 @@ async function pickFrame(slug) {
   const [img, m0] = await Promise.all([loadImg(vtoBase + slug + '.webp'), loadImg(vtoBase + slug + '-l.webp')]);
   const mask = toAlpha(m0, f);
   if (state.frame !== slug) return;
-  F = { f, img, mask, lens: lensLayer(mask, f), arm: armLook(img, f) }; tintLayer();
+  if (G) { G.tex.forEach((t) => G.gl.deleteTexture(t)); G.tex.clear(); }      // last frame's textures
+  F = { f, img, mask, lens: lensLayer(mask, f), arm: armLook(img, f), ...solidLayers(img, f) }; tintLayer();
   if (f.tp) loadImg(vtoBase + slug + '-tp.webp').then((t) => { if (F && F.f === f) F.tp = t; }).catch(() => {});
 }
 // For frames without a side photo: read each end piece in the front photo (its colour and height at the hinge) so the
@@ -441,11 +442,191 @@ function render(P) {
     } else { ctx.globalAlpha = dark; ctx.drawImage(F.tint, 0, 0); }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
-  if (f.kind === 'glasses') { ctx.globalCompositeOperation = 'screen'; ctx.drawImage(F.lens, 0, 0); ctx.globalCompositeOperation = 'source-over'; }
-  // the front, with a soft contact shadow so it sits on the face
-  ctx.shadowColor = 'rgba(0,0,0,.32)'; ctx.shadowBlur = 2.2 * mm; ctx.shadowOffsetY = 1.6 * mm;
-  ctx.drawImage(img, 0, 0);
   ctx.restore();
+  drawFront(P, f, img, fit);
+}
+
+/* ---------- realism: the front as a curved, solid object lit like the room ---------- */
+// The front is cut into vertical strips. Each strip sits on the frame's wrap (ends ~5 mm further back than the bridge,
+// sunglasses ~8 mm) and gets the camera's perspective (further = smaller), so a turned head sees the far lens shrink and
+// the frame bend round the face. Behind the front, darker copies stepped back along the head's axis give the rim its real
+// depth, visible only when the head turns. A blurred silhouette further back is the shadow on the skin.
+const STRIPS = 28, CAM_MM = 420;
+let look = { b: 1, n: 0, soft: '' };
+function strips(f, fit) {
+  const { n, mm } = pose, W = f.W, half = (W / 2) * fit.k / mm, wrap = f.kind === 'glasses' ? 5 : 8;
+  const ax = (f.boxes.r[2] + f.boxes.l[0]) / 2, ay = (f.boxes.r[1] + f.boxes.l[1]) / 2 + fit.boxH / 2;
+  const out = [];
+  for (let i = 0; i < STRIPS; i++) {
+    const u0 = W * i / STRIPS, u1 = W * (i + 1) / STRIPS, uc = (u0 + u1) / 2;
+    const xmm = (uc - ax) * fit.k / mm, dz = wrap * Math.min(1, (xmm / half) ** 2);
+    const c = fit.to3(uc, ay), z = c.z - n.z * dz * mm - fit.C.z;
+    out.push({ u0, u1, dz, c, s: (CAM_MM * mm) / (CAM_MM * mm + z) });
+  }
+  return out;
+}
+function drawStrips(S, T, src, f, back, o = {}) {
+  const { n, mm } = pose, kx = (src.width || src.naturalWidth) / f.W, ky = (src.height || src.naturalHeight) / f.H;
+  ctx.save();
+  if (o.op) ctx.globalCompositeOperation = o.op;
+  if (o.alpha != null) ctx.globalAlpha = o.alpha;
+  if (o.filter) ctx.filter = o.filter;
+  for (const q of S) {
+    const d = (q.dz + back) * mm, ox = -n.x * d + (o.dx || 0), oy = -n.y * d + (o.dy || 0), s = q.s;
+    ctx.setTransform(T.a * s, T.b * s, T.c * s, T.d * s, s * T.e + (1 - s) * q.c.x + ox, s * T.f + (1 - s) * q.c.y + oy);
+    const w = q.u1 - q.u0 + 1.2;                                    // a hair of overlap hides the seams
+    ctx.drawImage(src, q.u0 * kx, 0, w * kx, f.H * ky, q.u0, 0, w, f.H);
+  }
+  ctx.restore();
+}
+// how bright the room is on this face (forehead), so a black frame is not blacker than the darkest thing in the picture
+function roomLight(P) {
+  if (look.n++ % 10) return;
+  try {
+    // forehead and both cheeks, so one shaded spot (hair, a turned cheek) doesn't decide it
+    const r = Math.max(4, Math.round(pose.mm * 3)); let L = 0, k = 0;
+    for (const i of [151, 50, 280]) {
+      const p = P(i), d = ctx.getImageData(Math.round(p.x - r), Math.round(p.y - r), 2 * r, 2 * r).data;
+      for (let j = 0; j < d.length; j += 16) { L += .2126 * d[j] + .7152 * d[j + 1] + .0722 * d[j + 2]; k++; }
+    }
+    // a gentle follow: the frame dims a little in a dim room but never turns muddy
+    const b = Math.max(.8, Math.min(1.04, .78 + .22 * (L / k) / 160));
+    look.b = look.b + (b - look.b) * .35;
+  } catch { /* a tainted canvas just keeps the last value */ }
+}
+function faceClip(P) { ctx.beginPath(); OVAL.forEach((i, k) => { const q = P(i); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.closePath(); ctx.clip(); }
+// A small WebGL mesh carries the curved front: shared vertices along the wrap, so it bends with no seams.
+// Each pass renders one texture (stepped back `back` mm along the head) into an offscreen GL canvas that is then laid on the
+// picture with the 2D canvas's own blend, blur and brightness. Without WebGL the strip drawing above is the fallback.
+const COLS = 40;
+let G;
+function gl0() {
+  if (G !== undefined) return G;
+  const c = document.createElement('canvas'), gl = c.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+  if (!gl) return (G = null);
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;attribute vec2 q;uniform vec2 r;varying vec2 v;void main(){v=q;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=texture2D(t,v);}'));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return (G = null);
+  gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  const lp = gl.getAttribLocation(pr, 'p'), lq = gl.getAttribLocation(pr, 'q');
+  gl.enableVertexAttribArray(lp); gl.enableVertexAttribArray(lq);
+  gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 16, 8);
+  return (G = { c, gl, r: gl.getUniformLocation(pr, 'r'), tex: new Map() });
+}
+function glTex(src) {
+  const { gl, tex } = G; let t = tex.get(src); if (t) return t;
+  t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); tex.set(src, t); return t;
+}
+// one column of the curved front at photo x = u: its canvas position for photo y = v, stepped back `back` mm
+function wrapAt(f, fit, T, u, back) {
+  const { n, mm } = pose, half = (f.W / 2) * fit.k / mm, wrap = f.kind === 'glasses' ? 5 : 8;
+  const ax = (f.boxes.r[2] + f.boxes.l[0]) / 2, ay = (f.boxes.r[1] + f.boxes.l[1]) / 2 + fit.boxH / 2;
+  const xmm = (u - ax) * fit.k / mm, dz = wrap * Math.min(1, (xmm / half) ** 2);
+  const c = fit.to3(u, ay), s = (CAM_MM * mm) / (CAM_MM * mm + (c.z - n.z * dz * mm - fit.C.z)), d = (dz + back) * mm;
+  return (v) => ({ x: s * (T.a * u + T.c * v + T.e) + (1 - s) * c.x - n.x * d, y: s * (T.b * u + T.d * v + T.f) + (1 - s) * c.y - n.y * d });
+}
+// render passes [{src, back, dx, dy}] into the GL canvas; returns it (or null without WebGL)
+function glPass(f, fit, T, passes) {
+  if (!gl0()) return null;
+  const { c, gl, r } = G; if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+  gl.viewport(0, 0, c.width, c.height); gl.uniform2f(r, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  for (const ps of passes) {
+    const V = new Float32Array(COLS * 6 * 4); let k = 0;
+    const col = []; for (let j = 0; j <= COLS; j++) { const u = f.W * j / COLS, w = wrapAt(f, fit, T, u, ps.back || 0); const a = w(0), b = w(f.H); col.push([u / f.W, a, b]); }
+    const put = (q, pt, vv) => { V[k++] = pt.x + (ps.dx || 0); V[k++] = pt.y + (ps.dy || 0); V[k++] = q; V[k++] = vv; };
+    for (let j = 0; j < COLS; j++) {
+      const [u0, a0, b0] = col[j], [u1, a1, b1] = col[j + 1];
+      put(u0, a0, 0); put(u1, a1, 0); put(u0, b0, 1); put(u1, a1, 0); put(u1, b1, 1); put(u0, b0, 1);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, glTex(ps.src)); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, COLS * 6);
+  }
+  return c;
+}
+function lay(c, o = {}) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (o.op) ctx.globalCompositeOperation = o.op; if (o.alpha != null) ctx.globalAlpha = o.alpha; if (o.filter) ctx.filter = o.filter;
+  ctx.drawImage(c, 0, 0); ctx.restore();
+}
+function drawFront(P, f, img, fit) {
+  const { mm, ey, yaw, pitch } = pose, T = fit.T, S = strips(f, fit);
+  roomLight(P); if (qs.get('still')) window.__look = { ...look, rim: F.rimMm };
+  const soft = look.soft = `blur(${Math.max(.3, Math.min(1.2, mm * .09)).toFixed(2)}px) brightness(${look.b.toFixed(3)})`;
+  const turned = Math.abs(yaw) > .03 || Math.abs(pitch) > .05;
+  const sideP = []; if (turned) for (let t = F.rimMm; t > .1; t -= .12) sideP.push({ src: F.side, back: t });
+  let c;
+  // the shadow the frame throws on the skin: further back, a little lower, soft
+  ctx.save(); faceClip(P);
+  if ((c = glPass(f, fit, T, [{ src: F.sil, back: 7, dx: ey.x * -2.6 * mm, dy: ey.y * -2.6 * mm }]))) lay(c, { op: 'multiply', alpha: .5, filter: `blur(${(1.8 * mm).toFixed(1)}px)` });
+  else drawStrips(S, T, F.sil, f, 7, { op: 'multiply', alpha: .5, filter: `blur(${(1.8 * mm).toFixed(1)}px)`, dx: ey.x * -2.6 * mm, dy: ey.y * -2.6 * mm });
+  ctx.restore();
+  // the rim's depth, seen when the head turns or nods
+  if (sideP.length) { if ((c = glPass(f, fit, T, sideP))) lay(c, { filter: soft }); else for (const q of sideP) drawStrips(S, T, F.side, f, q.back, { filter: soft }); }
+  if (f.kind === 'glasses') {
+    // the glass goes on in one piece at the bridge's depth (it is see-through, so it needs the screen blend)
+    const M = [{ ...S[STRIPS >> 1], u0: 0, u1: f.W - 1.2 }];
+    drawStrips(M, T, F.lens, f, 0, { op: 'screen' });
+    drawStrips(M, T, sheen(f), f, 0, { op: 'screen' });
+  }
+  if ((c = glPass(f, fit, T, [{ src: F.front }]))) lay(c, { filter: soft });
+  else drawStrips(S, T, F.front, f, 0, { filter: soft });
+  // dark sun lenses mirror the room much more than clear ones: the reflection goes on top of them
+  if (f.kind !== 'glasses') drawStrips([{ ...S[STRIPS >> 1], u0: 0, u1: f.W - 1.2 }], T, sheen(f), f, 0, { op: 'screen', alpha: 1.6 });
+}
+// a reflection band across the lenses that slides as the head turns, like a window reflected in real glass
+function sheen(f) {
+  const c = F.sh || (F.sh = document.createElement('canvas')); c.width = f.W; c.height = f.H; const g = c.getContext('2d');
+  g.drawImage(F.mask, 0, 0); g.globalCompositeOperation = 'source-in';
+  const p = .5 + pose.yaw * 1.4, q = .35 - pose.pitch * 1.2;
+  const gr = g.createLinearGradient(f.W * (p - .25), f.H * (q - .5), f.W * (p + .25), f.H * (q + .5));
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.42, 'rgba(255,255,255,.0)'); gr.addColorStop(.5, 'rgba(255,255,255,.17)');
+  gr.addColorStop(.56, 'rgba(255,255,255,.05)'); gr.addColorStop(.62, 'rgba(255,255,255,.12)'); gr.addColorStop(.7, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, f.W, f.H); g.globalCompositeOperation = 'source-over'; return c;
+}
+// per frame, once: the dark side layer, the silhouette, top/bottom edge light, and how deep the rim is (from its width)
+function solidLayers(img, f) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = f.W; c.height = f.H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+  const [side, gs] = mk(); gs.drawImage(img, 0, 0, f.W, f.H); gs.globalCompositeOperation = 'source-atop'; gs.fillStyle = 'rgba(8,6,4,.55)'; gs.fillRect(0, 0, f.W, f.H);
+  const [sil, gl] = mk(); gl.drawImage(img, 0, 0, f.W, f.H); gl.globalCompositeOperation = 'source-in'; gl.fillStyle = '#000'; gl.fillRect(0, 0, f.W, f.H);
+  const cDist = ((f.boxes.l[0] + f.boxes.l[2]) - (f.boxes.r[0] + f.boxes.r[2])) / 2, mmPx = (f.eye + f.dbl) / (cDist || f.W / 2);
+  const r = Math.max(1, .55 / mmPx);
+  const edge = (col, dy) => { const [c, g] = mk(); g.drawImage(img, 0, 0, f.W, f.H); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, f.W, f.H);
+    g.globalCompositeOperation = 'destination-out'; g.drawImage(sil, 0, dy); return c; };
+  // rim width beside the right lens at its middle = a guide to how thick the frame is
+  let rimMm = 2.4;
+  try {
+    const y = Math.round((f.boxes.r[1] + f.boxes.r[3]) / 2), x1 = Math.round(f.boxes.r[0]); const d = gl.getImageData(0, y, Math.max(1, x1 + 2), 1).data;
+    let w = 0; for (let x = x1 + 1; x >= 0; x--) { if (d[x * 4 + 3] > 200) w++; else if (w) break; }
+    rimMm = f.kind === 'glasses' ? Math.max(1, Math.min(4.2, w * mmPx * .9)) : 2.2;   // a sun lens is opaque, so its rim can't be measured this way
+  } catch { }
+  const [front, gf] = mk(); gf.drawImage(img, 0, 0, f.W, f.H);
+  // the cut-outs were made on a white studio background: their soft edge pixels still carry that white, which reads as a
+  // pale outline on skin. Pull every see-through edge pixel towards the frame's own colour next to it.
+  try {
+    const id = gf.getImageData(0, 0, f.W, f.H), d = id.data, W4 = f.W * 4;
+    for (let y = 1; y < f.H - 1; y++) for (let x = 1; x < f.W - 1; x++) {
+      const o = y * W4 + x * 4, a = d[o + 3]; if (a === 0 || a > 235) continue;
+      let R = 0, Gc = 0, B = 0, k = 0;
+      for (const q of [o - 4, o + 4, o - W4, o + W4, o - W4 - 4, o - W4 + 4, o + W4 - 4, o + W4 + 4]) if (d[q + 3] > 235) { R += d[q]; Gc += d[q + 1]; B += d[q + 2]; k++; }
+      if (k) { d[o] = R / k; d[o + 1] = Gc / k; d[o + 2] = B / k; }
+      else { const m = Math.min(1, a / 255 + .25); d[o] *= m * .8; d[o + 1] *= m * .8; d[o + 2] *= m * .8; }
+    }
+    gf.putImageData(id, 0, 0);
+  } catch { }
+  gf.globalCompositeOperation = 'screen'; gf.globalAlpha = .32; gf.drawImage(edge('#fff', r), 0, 0);
+  gf.globalCompositeOperation = 'multiply'; gf.globalAlpha = .4; gf.drawImage(edge('#000', -r), 0, 0);
+  // the rim's side is one even colour (the frame's own, in shade), not a stack of copies of the photo's texture
+  try {
+    const d = gs.getImageData(0, 0, f.W, f.H).data; let R = 0, Gc = 0, B = 0, k = 0;
+    for (let i = 0; i < d.length; i += 4 * 7) if (d[i + 3] > 240) { R += d[i]; Gc += d[i + 1]; B += d[i + 2]; k++; }
+    if (k) { gs.globalCompositeOperation = 'source-in'; gs.fillStyle = `rgb(${R / k | 0},${Gc / k | 0},${B / k | 0})`; gs.fillRect(0, 0, f.W, f.H); }
+  } catch { }
+  return { side, sil, front, rimMm };
 }
 
 // The near temple: the frame's own arm (cut from the maison's side / three-quarter photo) laid along the 3D line from the
@@ -464,7 +645,7 @@ function temples(f, fit) {
   const A = { a: (b.x * q.y - c.x * a.y) / det, b: (b.y * q.y - c.y * a.y) / det, c: (c.x * a.x - b.x * q.x) / det, d: (c.y * a.x - b.y * q.x) / det };
   ctx.save(); ctx.globalAlpha = Math.min(1, (Math.abs(pose.yaw) - .07) / .08);
   ctx.setTransform(A.a, A.b, A.c, A.d, g.h.x - (A.a * x0 + A.c * t.y0), g.h.y - (A.b * x0 + A.d * t.y0));
-  ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 4;
+  ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 4; if (look.soft) ctx.filter = look.soft;
   ctx.drawImage(F.tp, 0, 0);
   ctx.restore();
 }
