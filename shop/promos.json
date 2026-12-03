@@ -224,6 +224,20 @@
       },
       "type": "amount",
       "value": 180
+    },
+    {
+      "id": "dior-initials-s2-20",
+      "label": "Dior Initials S2 - 20% off (code DIORS2)",
+      "scope": {
+        "slugs": [
+          "dior-cd40274i"
+        ]
+      },
+      "type": "percent",
+      "value": 20,
+      "start": "2027-01-02",
+      "end": "2027-01-31",
+      "code": "DIORS2"
     }
   ]
 }
