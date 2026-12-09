@@ -100,6 +100,7 @@
       ${p.vault ? '<p class="lux-scarcity">From The Vault. One of the last pieces in existence.</p>' : p.scarcity ? `<p class="lux-scarcity">${esc(p.scarcity.replace(/,.*$/, '.'))}</p>` : ''}
       ${p.subtitle && !lux ? `<p class="sub">${esc(p.subtitle)}</p>` : ''}
       <div class="price-big" id="price"></div>
+      ${p.deal ? `<p class="stock-offer" style="margin:6px 0 10px"><b>Online special: C$${p.deal} with single vision lenses</b><br><small>Frame + Essential or Anti-reflective stock lenses. Choose “Add prescription lenses” below.</small></p>` : ''}
       <p class="ship${inStore ? ' ship--stock' : ''}" id="ship">${esc(shipText)}</p>
       <p id="tryon"></p><p><button class="btn btn--ghost btn--sm" type="button" id="cmpBtn"></button> <span class="fine" id="cmpMsg"></span></p>
       ${units.length ? `<div class="boutique-units"><p class="eyebrow" style="margin:0 0 8px">In the boutique now</p>${units.map((u) => `<p>${u.number && u.edition ? `<b>No. ${u.number} of ${u.edition}</b> · ` : u.edition ? `<b>Limited to ${u.edition}</b> · ` : ''}${esc([u.colour && tidy(u.colour.replace(/\s*\(.*\)$/, '')), u.lens, u.size && 'size ' + u.size].filter(Boolean).join(' · ') || 'Available to see in person')}</p>`).join('')}</div>` : ''}
@@ -335,7 +336,10 @@
     const idx = state.pick.index || '150', rg = STOCK[o.id === 'blue' ? 'blue' : 'clear'][idx];
     if (!rg) return { ok: false, why: idx === '174' ? 'Not offered on 1.74 lenses' : 'No stock lens in this material for this lens type' };
     const r = state.rx || {}, num = (v) => parseFloat(String(v || '').replace('−', '-'));
-    if (state.rxWay !== 'enter' || !(r.odSph || r.osSph)) return { ok: false, why: 'Enter your prescription to check' };
+    if (state.rxWay !== 'enter' || !(r.odSph || r.osSph)) {
+      // Parham Dec 9: the C$199 special shows even before the Rx is typed; we confirm it fits stock before ordering
+      if (p.deal && o.id !== 'blue') return { ok: true, amount: Math.max(0, o.price - Math.max(0, p.deal - framePrice())), name: o.name, label: `Frame + ${o.name} stock lenses ${fmt(p.deal)} (if your prescription fits our stock range)` };
+      return { ok: false, why: 'Enter your prescription to check' }; }
     const [hi, lo, cyl, comb, dia] = rg, txt = `${hi > 0 ? '+' + hi.toFixed(2) : 'plano'} to −${Math.abs(lo).toFixed(2)}, cylinder up to −${Math.abs(cyl).toFixed(2)}`;
     for (const e of ['od', 'os']) { if (!r[e + 'Sph']) continue; const sp = num(r[e + 'Sph']), c = num(r[e + 'Cyl']) || 0;
       if (sp > hi || sp < lo || c < cyl || c > 0 || sp + c < comb) return { ok: false, why: `Your prescription is outside the stock range for this lens (${txt})` }; }
