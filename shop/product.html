@@ -329,7 +329,7 @@
   const BLUE_STOCK_PRICE = 75;
   const isMeta = p.smart || /meta/i.test(p.brand || ''); // Parham Nov 23: no C$350 lens offer on Ray-Ban Meta
   function stockOffer() {
-    if (p.kind === 'contacts' || isMeta || !state.lensOn || state.pick.rx !== 'sv' || framePrice() < 350) return null;
+    if (p.kind === 'contacts' || isMeta || !state.lensOn || state.pick.rx !== 'sv' || (framePrice() < 350 && !p.deal)) return null;
     const o = optOf('design'); if (!o || !['hc', 'trio', 'blue'].includes(o.id)) return null;
     if ((state.pick.light || 'clear') !== 'clear') return null;
     const idx = state.pick.index || '150', rg = STOCK[o.id === 'blue' ? 'blue' : 'clear'][idx];
@@ -340,6 +340,9 @@
     for (const e of ['od', 'os']) { if (!r[e + 'Sph']) continue; const sp = num(r[e + 'Sph']), c = num(r[e + 'Cyl']) || 0;
       if (sp > hi || sp < lo || c < cyl || c > 0 || sp + c < comb) return { ok: false, why: `Your prescription is outside the stock range for this lens (${txt})` }; }
     const g = frameGeo(); if (2 * g.r + 2 > dia) return { ok: false, why: 'This frame needs a larger lens than our stock lenses' };
+    // Parham Dec 9: p.deal = frame + SV stock lenses for that total (e.g. C$199); Blue-light still adds its C$75
+    if (p.deal) { const pay = Math.max(0, p.deal - framePrice()) + (o.id === 'blue' ? BLUE_STOCK_PRICE : 0), amount = Math.max(0, o.price - pay);
+      return { ok: true, amount, name: o.name, label: `Frame + ${o.name} stock lenses ${fmt(p.deal + (o.id === 'blue' ? BLUE_STOCK_PRICE : 0))}` }; }
     const amount = o.id === 'blue' ? Math.max(0, o.price - BLUE_STOCK_PRICE) : o.price;
     return { ok: true, amount, name: o.name, label: o.id === 'blue' ? `${o.name} lenses ${fmt(BLUE_STOCK_PRICE)} instead of ${fmt(o.price)}` : `${o.name} lenses 100% off` };
   }
@@ -567,9 +570,9 @@
     b.innerHTML = `<div class="total"><span>${esc(summary())}</span><b>${fmt(items())}</b></div>
       <p class="fine">${taxable() ? '+ 13% HST (non-prescription).' : 'No HST on prescription eyewear.'} ${p.kind === 'contacts' ? (more ? `Add ${more} more box${more > 1 ? 'es' : ''} for <b>free shipping</b>, or add any glasses.` : '<b>Free shipping</b> on this order.') : '<b>Free shipping</b> on glasses.'}</p>
       ${p.kind === 'contacts' && /colou?r/i.test(p.title) ? `<label class="toggle" style="white-space:normal"><input type="checkbox" id="plano" ${state.plano ? 'checked' : ''}> No prescription power (0.00), colour only. HST applies.</label>` : ''}
-      ${(() => { const so = stockOffer(); if (!so) return !isMeta && framePrice() >= 350 && state.lensOn && state.pick.rx === 'sv' ? '<p class="fine">Frames from C$350: stock single vision lenses (Essential or Anti-reflective) 100% off, or Blue-light for C$75, when your prescription fits our stock range. Thinner materials pay only their upgrade; not on 1.74.</p>' : '';
-        return so.ok ? `<p class="stock-offer"><b>Stock lens offer: ${esc(so.label)} (−${fmt(so.amount)})</b><br><small>With frames from C$350. We confirm your prescription before ordering.</small></p>`
-          : `<p class="fine">Stock lens offer (frames from C$350): ${esc(so.why)}.</p>`; })()}
+      ${(() => { const so = stockOffer(); if (!so) return p.deal && state.lensOn && state.pick.rx === 'sv' ? `<p class="fine">Online special: this frame with single vision stock lenses (Essential or Anti-reflective) for ${fmt(p.deal)}, when your prescription fits our stock range.</p>` : !isMeta && framePrice() >= 350 && state.lensOn && state.pick.rx === 'sv' ? '<p class="fine">Frames from C$350: stock single vision lenses (Essential or Anti-reflective) 100% off, or Blue-light for C$75, when your prescription fits our stock range. Thinner materials pay only their upgrade; not on 1.74.</p>' : '';
+        return so.ok ? `<p class="stock-offer"><b>Stock lens offer: ${esc(so.label)} (−${fmt(so.amount)})</b><br><small>${p.deal ? 'Online special.' : 'With frames from C$350.'} We confirm your prescription before ordering.</small></p>`
+          : `<p class="fine">${p.deal ? 'Frame + stock lens special' : 'Stock lens offer (frames from C$350)'}: ${esc(so.why)}.</p>`; })()}
       <p class="err" id="err" role="alert"></p>
       <button class="btn btn--gold" type="button" id="add">Add to bag · ${fmt(items())}</button>
       <p class="fine" id="added"></p>`;

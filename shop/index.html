@@ -98,7 +98,8 @@
   const TIER = { 'Leisure Society': 1, 'Jacques Marie Mage': 1, 'T Henri': 1, 'Dita': 1, 'Fred': 1, 'Chopard': 1,
     'Dior': 2, 'Tom Ford': 2, 'Gucci': 2, 'Saint Laurent': 2, 'Loewe': 2, 'Givenchy': 2,
     'Montblanc': 3, 'Dunhill': 3, 'Versace': 3, 'Ralph Lauren': 3,
-    'Ray-Ban Meta': 4, 'Ray-Ban': 4, 'Polo Ralph Lauren': 4, 'Ralph': 4 };
+    'Ray-Ban Meta': 4, 'Ray-Ban': 4, 'Polo Ralph Lauren': 4, 'Ralph': 4,
+    'Jaguar': 5, 'Menrad': 5, '3.1 Phillip Lim': 5, 'Christian Roth': 5, 'Seraphin': 6, 'Ogi': 6, 'Innotec': 6, 'Kay Unger': 6, 'Kio Yamato': 6 };
   const rank = {}, seen = {};
   const byPrice = [...all].sort((a, c) => (c.price || 0) - (a.price || 0));
   for (const p of byPrice) { const k = (p.inStore ? 'a' : 'b') + p.brand; seen[k] = (seen[k] || 0) + 1;
