@@ -90,6 +90,7 @@
     <div class="intro__go">
       <button class="btn btn--gold" id="go">Start camera</button>
       <label class="btn btn--ghost" style="cursor:pointer">Use a photo<input type="file" id="photo" accept="image/*" hidden></label>
+      <button class="btn btn--ghost" id="model" type="button">Try on our model</button>
     </div>
     <p class="fine">Everything happens on your device. Your image is never uploaded or saved.</p>
     <div class="intro__how"><div><strong>1</strong>Glasses off, face the light.</div><div><strong>2</strong>Hold the camera at eye level.</div><div><strong>3</strong>Turn your head slowly to see the fit.</div></div>
@@ -184,7 +185,8 @@ fetch(vtoBase + 'vto.json', { cache: 'no-cache' }).then((r) => r.json()).then((j
   renderRail();
   if (qs.get('mode')) setMode(qs.get('mode'));
   // opened from a product page: go straight to the camera with that frame on
-  if ((qs.get('p') || qs.get('mode')) && !qs.get('still')) $('#go').click();
+  if (qs.get('model')) $('#model').click();
+  else if ((qs.get('p') || qs.get('mode')) && !qs.get('still')) $('#go').click();
 });
 function renderRail() {
   const q = ($('#fq').value || '').toLowerCase();
@@ -359,12 +361,19 @@ $('#go').addEventListener('click', async () => {
     running = true; requestAnimationFrame(loop);
   } catch (e) {
     if (qs.get('p') && !video?.srcObject) { closeView(); $('#go').textContent = 'Start camera with this frame'; return; }
-    $('#msg').textContent = 'The camera is not available. Close and choose “Use a photo”.';
+    $('#msg').textContent = 'The camera is not available. Close and choose “Use a photo” or “Try on our model”.';
   }
 });
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^\/[\w\/.-]+$/.test(qs.get('still') || '')) addEventListener('load', async () => {
   openView(); still = new Image(); still.src = qs.get('still'); await still.decode(); video = null;
   if (!landmarker) await loadTracker(); running = true; requestAnimationFrame(loop);
+});
+// our model's photo, for anyone who would rather not use their camera: same tracking, so frames, Transitions and contacts all work on her
+$('#model').addEventListener('click', async () => {
+  openView(); $('#msg').textContent = 'Loading…'; face.samples = []; face.shape = null;
+  still = new Image(); still.src = '/assets/img/tryon-model.jpg'; await still.decode(); video = null;
+  if (!landmarker) await loadTracker();
+  running = true; requestAnimationFrame(loop);
 });
 $('#photo').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
