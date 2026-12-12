@@ -238,6 +238,19 @@
       "start": "2027-01-02",
       "end": "2027-01-31",
       "code": "DIORS2"
+    },
+    {
+      "id": "boxing-day-cdior-s5i-30",
+      "label": "Boxing Day - 30% off, online only (Dec 26-27)",
+      "scope": {
+        "slugs": [
+          "dior-cd40230i"
+        ]
+      },
+      "type": "percent",
+      "value": 30,
+      "start": "2026-12-26",
+      "end": "2026-12-27"
     }
   ]
 }
