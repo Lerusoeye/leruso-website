@@ -17045,16 +17045,16 @@
   "brand": "CooperVision",
   "title": "Serenity\u2122 Toric",
   "subtitle": "",
-  "price": 87.99,
+  "price": 85,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 87.99,
+    "price": 85,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 25,
-      "per_box_after": 81.74
+      "per_box_after": 78.75
      }
     ]
    }
@@ -17097,16 +17097,16 @@
   "brand": "CooperVision",
   "title": "Serenity\u2122",
   "subtitle": "",
-  "price": 65.99,
+  "price": 65,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 65.99,
+    "price": 65,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 25,
-      "per_box_after": 59.74
+      "per_box_after": 58.75
      }
     ]
    }
@@ -17802,16 +17802,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae",
   "subtitle": "",
-  "price": 83.99,
+  "price": 80,
   "variants": [
    {
     "option": "Box",
-    "price": 83.99,
+    "price": 80,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 71.49
+      "per_box_after": 67.5
      }
     ]
    }
@@ -17854,11 +17854,11 @@
   "brand": "CooperVision",
   "title": "Proclear\u00ae 1 day",
   "subtitle": "",
-  "price": 111.99,
+  "price": 105,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 111.99
+    "price": 105
    }
   ],
   "note": "",
@@ -18341,42 +18341,42 @@
   "brand": "CooperVision",
   "title": "MyDay\u00ae",
   "subtitle": "",
-  "price": 147.99,
+  "price": 125,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 147.99,
+    "price": 125,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 127.99
+      "per_box_after": 105.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 117.99
+      "per_box_after": 95.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 116.74
+      "per_box_after": 93.75
      }
     ]
    },
    {
     "option": "180 Pack",
-    "price": 278.99,
+    "price": 245,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 120,
-      "per_box_after": 218.99
+      "per_box_after": 185.0
      },
      {
       "boxes": 4,
       "rebate": 250,
-      "per_box_after": 216.49
+      "per_box_after": 182.5
      }
     ]
    }
@@ -18508,16 +18508,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae XR Toric",
   "subtitle": "",
-  "price": 247.99,
+  "price": 175,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 247.99,
+    "price": 175,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 235.49
+      "per_box_after": 162.5
      }
     ]
    }
@@ -18616,26 +18616,26 @@
   "brand": "CooperVision",
   "title": "MyDay\u00ae multifocal",
   "subtitle": "",
-  "price": 189.99,
+  "price": 150,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 189.99,
+    "price": 150,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 169.99
+      "per_box_after": 130.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 159.99
+      "per_box_after": 120.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 158.74
+      "per_box_after": 118.75
      }
     ]
    }
@@ -18919,16 +18919,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae multifocal",
   "subtitle": "",
-  "price": 147.99,
+  "price": 115,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 147.99,
+    "price": 115,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 135.49
+      "per_box_after": 102.5
      }
     ]
    }
@@ -19260,16 +19260,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae XR",
   "subtitle": "",
-  "price": 83.99,
+  "price": 80,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 83.99,
+    "price": 80,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 71.49
+      "per_box_after": 67.5
      }
     ]
    }
@@ -19312,47 +19312,47 @@
   "brand": "CooperVision",
   "title": "Clariti\u00ae 1 day multifocal",
   "subtitle": "",
-  "price": 81.99,
+  "price": 65,
   "variants": [
    {
     "option": "30 Pack",
-    "price": 81.99,
+    "price": 65,
     "rebates": [
      {
       "boxes": 6,
       "rebate": 40,
-      "per_box_after": 75.32
+      "per_box_after": 58.33
      },
      {
       "boxes": 12,
       "rebate": 120,
-      "per_box_after": 71.99
+      "per_box_after": 55.0
      },
      {
       "boxes": 24,
       "rebate": 250,
-      "per_box_after": 71.57
+      "per_box_after": 54.58
      }
     ]
    },
    {
     "option": "90 Pack",
-    "price": 162.99,
+    "price": 135,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 142.99
+      "per_box_after": 115.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 132.99
+      "per_box_after": 105.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 131.74
+      "per_box_after": 103.75
      }
     ]
    }
@@ -19395,16 +19395,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae toric",
   "subtitle": "",
-  "price": 113.99,
+  "price": 100,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 113.99,
+    "price": 100,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 101.49
+      "per_box_after": 87.5
      }
     ]
    }
@@ -19447,26 +19447,26 @@
   "brand": "CooperVision",
   "title": "MyDay\u00ae toric",
   "subtitle": "",
-  "price": 189.99,
+  "price": 150,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 189.99,
+    "price": 150,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 169.99
+      "per_box_after": 130.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 159.99
+      "per_box_after": 120.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 158.74
+      "per_box_after": 118.75
      }
     ]
    }
@@ -19671,47 +19671,47 @@
   "brand": "CooperVision",
   "title": "Clariti\u00ae 1 day",
   "subtitle": "",
-  "price": 55.99,
+  "price": 50,
   "variants": [
    {
     "option": "30 Pack",
-    "price": 55.99,
+    "price": 50,
     "rebates": [
      {
       "boxes": 6,
       "rebate": 40,
-      "per_box_after": 49.32
+      "per_box_after": 43.33
      },
      {
       "boxes": 12,
       "rebate": 120,
-      "per_box_after": 45.99
+      "per_box_after": 40.0
      },
      {
       "boxes": 24,
       "rebate": 250,
-      "per_box_after": 45.57
+      "per_box_after": 39.58
      }
     ]
    },
    {
     "option": "90 Pack",
-    "price": 111.99,
+    "price": 100,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 91.99
+      "per_box_after": 80.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 81.99
+      "per_box_after": 70.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 80.74
+      "per_box_after": 68.75
      }
     ]
    }
@@ -19754,11 +19754,11 @@
   "brand": "CooperVision",
   "title": "Proclear\u00ae toric XR",
   "subtitle": "",
-  "price": 237.99,
+  "price": 175,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 237.99
+    "price": 175
    }
   ],
   "note": "",
@@ -19966,21 +19966,21 @@
   "brand": "CooperVision",
   "title": "MiSight\u00ae 1 day",
   "subtitle": "",
-  "price": 176.99,
+  "price": 145,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 176.99,
+    "price": 145,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 164.49
+      "per_box_after": 132.5
      },
      {
       "boxes": 8,
       "rebate": 120,
-      "per_box_after": 161.99
+      "per_box_after": 130.0
      }
     ]
    }
@@ -20023,11 +20023,11 @@
   "brand": "CooperVision",
   "title": "Proclear\u00ae multifocal toric",
   "subtitle": "",
-  "price": 269.99,
+  "price": 210,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 269.99
+    "price": 210
    }
   ],
   "note": "",
@@ -20067,11 +20067,11 @@
   "brand": "CooperVision",
   "title": "Proclear\u00ae 1 day multifocal",
   "subtitle": "",
-  "price": 162.99,
+  "price": 140,
   "variants": [
    {
     "option": "90 Pack",
-    "price": 162.99
+    "price": 140
    }
   ],
   "note": "",
@@ -20111,16 +20111,16 @@
   "brand": "CooperVision",
   "title": "Biofinity Energys\u00ae",
   "subtitle": "",
-  "price": 99.99,
+  "price": 90,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 99.99,
+    "price": 90,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 87.49
+      "per_box_after": 77.5
      }
     ]
    }
@@ -20163,47 +20163,47 @@
   "brand": "CooperVision",
   "title": "Clariti\u00ae 1 day toric",
   "subtitle": "",
-  "price": 75.99,
+  "price": 60,
   "variants": [
    {
     "option": "30 Pack",
-    "price": 75.99,
+    "price": 60,
     "rebates": [
      {
       "boxes": 6,
       "rebate": 40,
-      "per_box_after": 69.32
+      "per_box_after": 53.33
      },
      {
       "boxes": 12,
       "rebate": 120,
-      "per_box_after": 65.99
+      "per_box_after": 50.0
      },
      {
       "boxes": 24,
       "rebate": 250,
-      "per_box_after": 65.57
+      "per_box_after": 49.58
      }
     ]
    },
    {
     "option": "90 Pack",
-    "price": 150.99,
+    "price": 120,
     "rebates": [
      {
       "boxes": 2,
       "rebate": 40,
-      "per_box_after": 130.99
+      "per_box_after": 100.0
      },
      {
       "boxes": 4,
       "rebate": 120,
-      "per_box_after": 120.99
+      "per_box_after": 90.0
      },
      {
       "boxes": 8,
       "rebate": 250,
-      "per_box_after": 119.74
+      "per_box_after": 88.75
      }
     ]
    }
@@ -20246,11 +20246,11 @@
   "brand": "CooperVision",
   "title": "Proclear\u00ae multifocal XR",
   "subtitle": "",
-  "price": 239.99,
+  "price": 170,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 239.99
+    "price": 170
    }
   ],
   "note": "",
@@ -20290,16 +20290,16 @@
   "brand": "CooperVision",
   "title": "Biofinity\u00ae toric multifocal",
   "subtitle": "",
-  "price": 279.99,
+  "price": 215,
   "variants": [
    {
     "option": "6 Pack",
-    "price": 279.99,
+    "price": 215,
     "rebates": [
      {
       "boxes": 4,
       "rebate": 50,
-      "per_box_after": 267.49
+      "per_box_after": 202.5
      }
     ]
    }
