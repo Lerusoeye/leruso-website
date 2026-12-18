@@ -20000,7 +20000,24 @@
   "variants": [
    {
     "option": "90 Pack",
-    "price": 145
+    "price": 145,
+    "rebates": [
+     {
+      "boxes": 2,
+      "rebate": 30,
+      "per_box_after": 130.0
+     },
+     {
+      "boxes": 4,
+      "rebate": 70,
+      "per_box_after": 127.5
+     },
+     {
+      "boxes": 8,
+      "rebate": 175,
+      "per_box_after": 123.12
+     }
+    ]
    }
   ],
   "note": "",
@@ -20032,7 +20049,8 @@
   "gender": "",
   "colour": "",
   "rx": false,
-  "replacement": "daily"
+  "replacement": "daily",
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "proclear-multifocal-toric",
