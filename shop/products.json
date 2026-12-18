@@ -17089,7 +17089,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "serenity",
@@ -17141,7 +17141,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "dailies-colors",
@@ -17809,6 +17809,11 @@
     "price": 80,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 70.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 67.5
@@ -17846,7 +17851,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "proclear-1-day",
@@ -18349,18 +18354,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 105.0
+      "rebate": 30,
+      "per_box_after": 110.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 95.0
+      "rebate": 70,
+      "per_box_after": 107.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 93.75
+      "rebate": 175,
+      "per_box_after": 103.12
      }
     ]
    },
@@ -18369,14 +18374,19 @@
     "price": 245,
     "rebates": [
      {
+      "boxes": 1,
+      "rebate": 30,
+      "per_box_after": 215.0
+     },
+     {
       "boxes": 2,
-      "rebate": 120,
-      "per_box_after": 185.0
+      "rebate": 70,
+      "per_box_after": 210.0
      },
      {
       "boxes": 4,
-      "rebate": 250,
-      "per_box_after": 182.5
+      "rebate": 175,
+      "per_box_after": 201.25
      }
     ]
    }
@@ -18411,7 +18421,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "acuvue-vita",
@@ -18515,6 +18525,11 @@
     "price": 175,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 165.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 162.5
@@ -18552,7 +18567,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "dailies-aquacomfort-plus",
@@ -18624,18 +18639,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 130.0
+      "rebate": 30,
+      "per_box_after": 135.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 120.0
+      "rebate": 70,
+      "per_box_after": 132.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 118.75
+      "rebate": 175,
+      "per_box_after": 128.12
      }
     ]
    }
@@ -18670,7 +18685,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "dailies-total1",
@@ -18926,6 +18941,11 @@
     "price": 115,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 105.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 102.5
@@ -18963,7 +18983,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "dailies-aquacomfort-plus-multifocal",
@@ -19267,6 +19287,11 @@
     "price": 80,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 70.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 67.5
@@ -19304,7 +19329,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "clariti-1-day-multifocal",
@@ -19320,18 +19345,18 @@
     "rebates": [
      {
       "boxes": 6,
-      "rebate": 40,
-      "per_box_after": 58.33
+      "rebate": 30,
+      "per_box_after": 60.0
      },
      {
       "boxes": 12,
-      "rebate": 120,
-      "per_box_after": 55.0
+      "rebate": 70,
+      "per_box_after": 59.17
      },
      {
       "boxes": 24,
-      "rebate": 250,
-      "per_box_after": 54.58
+      "rebate": 175,
+      "per_box_after": 57.71
      }
     ]
    },
@@ -19341,18 +19366,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 115.0
+      "rebate": 30,
+      "per_box_after": 120.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 105.0
+      "rebate": 70,
+      "per_box_after": 117.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 103.75
+      "rebate": 175,
+      "per_box_after": 113.12
      }
     ]
    }
@@ -19387,7 +19412,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "biofinity-toric",
@@ -19401,6 +19426,11 @@
     "option": "6 Pack",
     "price": 100,
     "rebates": [
+     {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 90.0
+     },
      {
       "boxes": 4,
       "rebate": 50,
@@ -19439,7 +19469,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "myday-toric",
@@ -19455,18 +19485,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 130.0
+      "rebate": 30,
+      "per_box_after": 135.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 120.0
+      "rebate": 70,
+      "per_box_after": 132.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 118.75
+      "rebate": 175,
+      "per_box_after": 128.12
      }
     ]
    }
@@ -19501,7 +19531,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "precision1",
@@ -19679,18 +19709,18 @@
     "rebates": [
      {
       "boxes": 6,
-      "rebate": 40,
-      "per_box_after": 43.33
+      "rebate": 30,
+      "per_box_after": 45.0
      },
      {
       "boxes": 12,
-      "rebate": 120,
-      "per_box_after": 40.0
+      "rebate": 70,
+      "per_box_after": 44.17
      },
      {
       "boxes": 24,
-      "rebate": 250,
-      "per_box_after": 39.58
+      "rebate": 175,
+      "per_box_after": 42.71
      }
     ]
    },
@@ -19700,18 +19730,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 80.0
+      "rebate": 30,
+      "per_box_after": 85.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 70.0
+      "rebate": 70,
+      "per_box_after": 82.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 68.75
+      "rebate": 175,
+      "per_box_after": 78.12
      }
     ]
    }
@@ -19746,7 +19776,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "proclear-toric-xr",
@@ -19970,19 +20000,7 @@
   "variants": [
    {
     "option": "90 Pack",
-    "price": 145,
-    "rebates": [
-     {
-      "boxes": 4,
-      "rebate": 50,
-      "per_box_after": 132.5
-     },
-     {
-      "boxes": 8,
-      "rebate": 120,
-      "per_box_after": 130.0
-     }
-    ]
+    "price": 145
    }
   ],
   "note": "",
@@ -20014,8 +20032,7 @@
   "gender": "",
   "colour": "",
   "rx": false,
-  "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "replacement": "daily"
  },
  {
   "slug": "proclear-multifocal-toric",
@@ -20118,6 +20135,11 @@
     "price": 90,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 80.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 77.5
@@ -20155,7 +20177,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "clariti-1-day-toric",
@@ -20171,18 +20193,18 @@
     "rebates": [
      {
       "boxes": 6,
-      "rebate": 40,
-      "per_box_after": 53.33
+      "rebate": 30,
+      "per_box_after": 55.0
      },
      {
       "boxes": 12,
-      "rebate": 120,
-      "per_box_after": 50.0
+      "rebate": 70,
+      "per_box_after": 54.17
      },
      {
       "boxes": 24,
-      "rebate": 250,
-      "per_box_after": 49.58
+      "rebate": 175,
+      "per_box_after": 52.71
      }
     ]
    },
@@ -20192,18 +20214,18 @@
     "rebates": [
      {
       "boxes": 2,
-      "rebate": 40,
-      "per_box_after": 100.0
+      "rebate": 30,
+      "per_box_after": 105.0
      },
      {
       "boxes": 4,
-      "rebate": 120,
-      "per_box_after": 90.0
+      "rebate": 70,
+      "per_box_after": 102.5
      },
      {
       "boxes": 8,
-      "rebate": 250,
-      "per_box_after": 88.75
+      "rebate": 175,
+      "per_box_after": 98.12
      }
     ]
    }
@@ -20238,7 +20260,7 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "proclear-multifocal-xr",
@@ -20297,6 +20319,11 @@
     "price": 215,
     "rebates": [
      {
+      "boxes": 2,
+      "rebate": 20,
+      "per_box_after": 205.0
+     },
+     {
       "boxes": 4,
       "rebate": 50,
       "per_box_after": 202.5
@@ -20334,7 +20361,7 @@
   "colour": "",
   "rx": false,
   "replacement": "monthly",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
  },
  {
   "slug": "acuvue-oasys-max-1-day",
