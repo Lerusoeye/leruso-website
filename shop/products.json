@@ -18421,7 +18421,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "acuvue-vita",
@@ -18685,7 +18686,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "dailies-total1",
@@ -19412,7 +19414,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "biofinity-toric",
@@ -19531,7 +19534,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "precision1",
@@ -19776,7 +19780,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "proclear-toric-xr",
@@ -20050,7 +20055,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "proclear-multifocal-toric",
@@ -20278,7 +20284,8 @@
   "colour": "",
   "rx": false,
   "replacement": "daily",
-  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)"
+  "rebateProgram": "CooperVision Rewards (CooperVisionRewards.ca, Jan 1 - Jun 30 2027, submit within 60 days)",
+  "fittingBonus": 100
  },
  {
   "slug": "proclear-multifocal-xr",

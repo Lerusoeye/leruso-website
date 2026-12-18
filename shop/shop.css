@@ -136,6 +136,8 @@ body.shop-light ::selection { background: #ead7b0; }
 .rebate__tier[aria-pressed="true"] { border-color: var(--gold); background: #fbf4e6; }
 .rebate__tier span { font-size: 13.5px; }
 .rebate__tier b { font: 400 20px/1 var(--serif); color: var(--gold-2); white-space: nowrap; }
+.rebate__bonus { margin: 2px 0 0; padding: 10px 14px; border-radius: 10px; background: #fbf4e6; border: 1px solid var(--gold); font-size: 13.5px; color: var(--ivory); }
+.rebate__bonus b { color: var(--gold-2); }
 .rebate__tier small { font: 400 11.5px var(--sans); color: var(--stone); margin-left: 4px; }
 .rebate__note { color: #b4392a; font-size: 12.5px; line-height: 1.5; margin: 2px 0 0; }
 .toggle { white-space: nowrap; }

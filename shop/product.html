@@ -375,6 +375,7 @@
         ${(() => { const v = p.variants[state.variant] || p.variants[0]; if (!v.rebates) return '';
           return `<div class="rebate"><p class="eyebrow" style="margin:0 0 8px">Buy more, save more</p>
             ${v.rebates.map((r) => `<button class="rebate__tier" data-n="${r.boxes}" aria-pressed="${state.boxes === r.boxes}"><span>Buy ${r.boxes} boxes · ${fmt(r.rebate)} back</span><b>${fmt(r.per_box_after)}<small>/box after rebate</small></b></button>`).join('')}
+            ${p.fittingBonus ? `<p class="rebate__bonus"><b>New to contact lenses?</b> Get your first fitting with us and receive up to ${fmt(p.fittingBonus)} more toward the fitting fee, up to ${fmt(Math.max(...v.rebates.map((r) => r.rebate)) + p.fittingBonus)} back in total. For first-time wearers fitted at Leruso only.</p>` : ''}
             <p class="rebate__note">Prices after rebate are a suggestion. The rebate is paid directly by ${esc(p.rebateProgram || 'the manufacturer')} 4–6 weeks after purchase, as a prepaid card or cheque. You file the rebate yourself after purchase.</p></div>`; })()}
         <p class="fine">A valid contact lens prescription is required. We’ll confirm it with you before ordering.</p></div>`;
       c.querySelectorAll('.rebate__tier').forEach((b) => b.addEventListener('click', () => { state.boxes = +b.dataset.n; renderConfig(); renderBuy(); }));
