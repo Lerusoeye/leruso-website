@@ -24,8 +24,8 @@ window.Shop = (() => {
     const best = promos.filter((p) => !p.code && applies(p, item)).sort((a, b) => off(b, item.price) - off(a, item.price))[0];
     return best ? { price: +(item.price - off(best, item.price)).toFixed(2), was: item.price, label: best.label } : null;
   }
-  // Percent off prescription lenses and frame + lens specials: promos with "lenses": true (0 = none).
-  const lensPct = (item) => Math.max(0, ...promos.filter((p) => !p.code && p.lenses && p.type === 'percent' && applies(p, item)).map((p) => p.value));
+  // Percent off prescription lenses and frame + lens specials: promos with "lenses": true (same %) or a number (0 = none).
+  const lensPct = (item) => Math.max(0, ...promos.filter((p) => !p.code && p.lenses && p.type === 'percent' && applies(p, item)).map((p) => (p.lenses === true ? p.value : p.lenses)));
   // Sale bar on shop pages while a promo with "banner" text is running (Toronto dates).
   promosReady.then(() => {
     const d = today(), p = promos.find((x) => x.banner && !(x.start && d < x.start) && !(x.end && d > x.end)), nav = document.querySelector('.shop-nav');

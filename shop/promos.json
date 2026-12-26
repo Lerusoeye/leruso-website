@@ -1,5 +1,5 @@
 {
-  "_help": "Each promo: id, label, scope {all|brands|slugs|kinds}, type percent|amount, value, start/end (YYYY-MM-DD, Toronto), optional code (checkout only). Best single promo wins. Luxottica brands have MAP: prefer a code. scope.notBrands = leave these out. \"lenses\": true also takes the % off prescription lenses. \"banner\" = text bar on shop pages while it runs.",
+  "_help": "Each promo: id, label, scope {all|brands|slugs|kinds}, type percent|amount, value, start/end (YYYY-MM-DD, Toronto), optional code (checkout only). Best single promo wins. Luxottica brands have MAP: prefer a code. scope.notBrands = leave these out. \"lenses\": true also takes the % off prescription lenses (\"lenses\": 40 = a different % for lenses). \"banner\" = text bar on shop pages while it runs.",
   "promos": [
     {
       "id": "eplx4-boutique",
@@ -259,6 +259,13 @@
         "kinds": [
           "glasses",
           "sunglasses"
+        ],
+        "notBrands": [
+          "Leisure Society",
+          "Jacques Marie Mage",
+          "T Henri",
+          "Dita",
+          "Fred"
         ]
       },
       "type": "percent",
@@ -266,7 +273,25 @@
       "lenses": true,
       "start": "2026-12-26",
       "end": "2026-12-26",
-      "banner": "Boxing Day, today only: 40% off frames, sunglasses and prescription lenses. Online only. Not included: contact lenses and Ray-Ban Meta."
+      "banner": "Boxing Day, today only: 40% off frames, sunglasses and prescription lenses. Limited Edition frames 25% off. Online only. Not included: contact lenses and Ray-Ban Meta."
+    },
+    {
+      "id": "boxing-day-limited-25",
+      "label": "Boxing Day - Limited Edition 25% off, online only (today only)",
+      "scope": {
+        "brands": [
+          "Leisure Society",
+          "Jacques Marie Mage",
+          "T Henri",
+          "Dita",
+          "Fred"
+        ]
+      },
+      "type": "percent",
+      "value": 25,
+      "lenses": 40,
+      "start": "2026-12-26",
+      "end": "2026-12-26"
     }
   ]
 }
