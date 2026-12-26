@@ -40,7 +40,7 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a></p>
 </footer>
 
-<script src="common.js?v=1226b"></script>
+<script src="common.js?v=1226c"></script>
 <script>
 (async () => {
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
@@ -57,8 +57,11 @@
   } catch { $('#root').innerHTML = '<p class="empty">This page could not load. Please call (905) 881-4123.</p>'; return; }
   if (!p) { $('#root').innerHTML = '<p class="empty">We couldn’t find that piece. <a href="/shop/">Back to the shop →</a></p>'; return; }
   // Lens sale: lower every lens price once here, so totals, specials and suggestions all follow.
-  const lensOff = Shop.lensPct(p), cut = (n) => +(n * (1 - lensOff / 100)).toFixed(2);
-  if (lensOff) { L.steps.forEach((s) => s.options.forEach((o) => { if (o.price) { o.was = o.price; o.price = cut(o.price); } })); if (p.deal) p.deal = cut(p.deal); }
+  // Runs again when the colour changes: a finish in the boutique can be on sale while a special-order one isn't.
+  const fullDeal = p.deal; let BLUE_STOCK_PRICE = 75;
+  const setLensSale = (here) => { const pct = Shop.lensPct({ ...p, inStore: here }), cut = (n) => +(n * (1 - pct / 100)).toFixed(2);
+    L.steps.forEach((s) => s.options.forEach((o) => { o.full ??= o.price; o.price = cut(o.full); o.was = pct && o.full ? o.full : 0; }));
+    if (fullDeal) p.deal = cut(fullDeal); BLUE_STOCK_PRICE = cut(75); };
   const lux = !!p.luxury;
   if (lux) { document.body.classList.remove('shop-light'); document.body.classList.add('lux'); }
   document.title = `${p.brand} ${p.title} — Leruso Eyewear`;
@@ -79,8 +82,13 @@
   const tidy = (t) => String(t || '').replace(/\s+(Light-weight|Discover More|Anti-reflective|Ideal For|Smart Curvy|Flex-hinge|Easy Rimless|Blue Light Reduction|Polarized Lenses With)\b.*$/, '');
   const colLabel = (c) => (c ? [c.code, tidy(c.name || [c.frame, tidy(c.lens)].filter(Boolean).join(' / '))].filter(Boolean).join(' · ') : '');
   const modelName = (i) => (cols[i] && cols[i].code ? `${p.title}-${cols[i].code}` : p.title);
-  const unitFor = (i) => units.find((u) => !u.colour || !cols.length || u.colour === colName(cols[i]));
-  const firstUnit = cols.findIndex((c, i) => units.some((u) => u.colour && u.colour === colName(c)));
+  // The stock list and the portals write colours differently ("Black/Grey" vs "Black / Grey", or only the code).
+  const colKey = (t) => tidy(t).replace(/\s*\/\s*/g, '/').toLowerCase().trim();
+  const sameCol = (u, c) => colKey(u.colour) === colKey(colName(c)) || (!!c.code && colKey(u.colour) === colKey('Colour ' + c.code));
+  // A boutique piece whose colour the portal doesn't list gets its own colour button, so it can be ordered.
+  if (cols.length) units.filter((u) => u.colour && !cols.some((c) => sameCol(u, c))).forEach((u) => cols.push({ name: u.colour, code: (u.colour.match(/^Colour (\S+)$/) || [])[1], noPhoto: true }));
+  const unitFor = (i) => units.find((u) => !u.colour || !cols.length || sameCol(u, cols[i]));
+  const firstUnit = cols.findIndex((c) => units.some((u) => u.colour && sameCol(u, c)));
   let inStore = p.kind === 'contacts' || p.inStore;
   const shipText = p.kind === 'contacts' ? 'Ships in 2–5 business days' : (p.ship || 'Special order · ships in 10–14 business days (estimated)');
 
@@ -208,7 +216,8 @@
   /* ---------- state ---------- */
   const state = { lensOn: false, pick: {}, choices: {}, variant: 0, boxes: 2, colour: Math.max(0, firstUnit), code: '' };
   const basePrice = () => (cols[state.colour] && cols[state.colour].price) || p.price;
-  const framePrice = () => { const s = sale({ ...p, price: basePrice() }); return s ? s.price : basePrice(); };
+  const saleNow = () => sale({ ...p, price: basePrice(), inStore: !!unitFor(state.colour) });
+  const framePrice = () => { const s = saleNow(); return s ? s.price : basePrice(); };
   // Each finish can have its own photo (Leisure Society). Show it when that colour is picked.
   function showColourImage() {
     const c = cols[state.colour]; update3d();
@@ -222,10 +231,10 @@
     if (!units.length || p.kind === 'contacts') return;
     inStore = !!unitFor(state.colour);
     $('#ship').className = 'ship' + (inStore ? ' ship--stock' : '');
-    $('#ship').textContent = inStore ? 'In the boutique · ships in 1–2 days' : 'This finish is a special order · ships in 10–14 business days (estimated)';
+    $('#ship').textContent = inStore ? 'In the boutique · ships in 1–2 days' + (cols[state.colour] && cols[state.colour].noPhoto ? ' · the photo may show another colour, we confirm it with you' : '') : 'This finish is a special order · ships in 10–14 business days (estimated)';
   }
-  function renderPrice() { renderShip();
-    const s = sale({ ...p, price: basePrice() });
+  function renderPrice() { renderShip(); setLensSale(!!unitFor(state.colour));
+    const s = saleNow();
     $('#price').innerHTML = p.kind === 'contacts' ? fmt(p.price) : !basePrice() ? 'Price on enquiry' : s ? `<s class="was">${fmt(s.was)}</s> ${fmt(s.price)}` : fmt(basePrice());
   }
   document.querySelectorAll('.fitbtn').forEach((b) => b.addEventListener('click', () => {
@@ -235,7 +244,7 @@
     state.colour = +b.dataset.c; document.querySelectorAll('.swatch:not(.fitbtn)').forEach((x) => x.setAttribute('aria-pressed', x === b));
     $('#modelName').textContent = modelName(state.colour);
     showColourImage();
-    renderPrice(); renderBuy();
+    renderPrice(); renderConfig(); renderBuy();
   }));
 
   // A step shows only when every showIf condition matches an earlier pick (e.g. progressive designs only for "Progressive").
@@ -330,7 +339,6 @@
     clear: { '150': [6, -6, -3, -6, 70], air: [4, -6, -4, -10, 70], '160': [2, -8, -2, -10, 75], '167': [6, -10, -2, -12, 75] },
     blue:  { '150': [4, -4, -2, -4, 70], air: [4, -8, -2, -8, 70], '167': [4, -8, -2, -8, 80] },
   };
-  const BLUE_STOCK_PRICE = cut(75);
   const isMeta = p.smart || /meta/i.test(p.brand || ''); // Parham Nov 23: no C$350 lens offer on Ray-Ban Meta
   function stockOffer() {
     if (p.kind === 'contacts' || isMeta || !state.lensOn || state.pick.rx !== 'sv' || (framePrice() < 350 && !p.deal)) return null;
