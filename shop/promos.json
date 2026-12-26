@@ -251,50 +251,6 @@
       "value": 30,
       "start": "2026-12-26",
       "end": "2026-12-27"
-    },
-    {
-      "id": "boxing-day-40",
-      "label": "Boxing Day - 40% off, online only (today only)",
-      "scope": {
-        "kinds": [
-          "glasses",
-          "sunglasses"
-        ],
-        "notBrands": [
-          "Leisure Society",
-          "Jacques Marie Mage",
-          "T Henri",
-          "Dita",
-          "Fred"
-        ],
-        "inStore": true
-      },
-      "type": "percent",
-      "value": 40,
-      "lenses": true,
-      "start": "2026-12-26",
-      "end": "2026-12-26",
-      "banner": "Boxing Day, today only: 40% off frames and sunglasses in the boutique, with their prescription lenses. Limited Edition frames 25% off. Online only. Not included: special orders, contact lenses and Ray-Ban Meta."
-    },
-    {
-      "id": "boxing-day-limited-25",
-      "label": "Boxing Day - Limited Edition 25% off, online only (today only)",
-      "scope": {
-        "brands": [
-          "Leisure Society",
-          "Jacques Marie Mage",
-          "T Henri",
-          "Dita",
-          "Fred"
-        ],
-        "inStore": true,
-        "kinds": []
-      },
-      "type": "percent",
-      "value": 25,
-      "lenses": 40,
-      "start": "2026-12-26",
-      "end": "2026-12-26"
     }
   ]
 }
