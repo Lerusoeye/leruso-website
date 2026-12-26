@@ -84,10 +84,10 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a></p>
 </footer>
 
-<script src="../common.js"></script>
+<script src="../common.js?v=1226"></script>
 <script>
 (async () => {
-  const { fmt, esc, brandItems, promosReady } = Shop;
+  const { fmt, esc, priceHTML, brandItems, promosReady } = Shop;
   const $ = (s) => document.querySelector(s);
 
   // Threshold intro: plays once per visit; Enter or Skip opens the doors.
@@ -119,7 +119,7 @@
           ${i.images[1] ? `<img src="../../${esc(i.images[1].replace('.webp', '-t.webp'))}" alt="" loading="lazy">` : ''}</div>
         ${i.brand !== 'Leisure Society' ? `<div class="pcard__brand" style="color:#c9a46a">${esc(i.brand)}</div>` : ''}<div class="lux-card__name">${esc(i.title)}</div>
         ${i.scarcity ? `<div class="lux-card__scarce">${esc(i.scarcity.replace(/,.*$/, '.'))}</div>` : ''}
-        <div class="lux-card__meta"><span>${i.kind === 'sunglasses' ? 'Sun' : 'Optical'}${i.colours.length > 1 ? ` · ${i.colours.length} finishes` : ''}</span><b>${i.price ? (i.colours.length > 1 ? 'from ' : '') + fmt(i.price) : 'Enquire'}</b></div></a>`;
+        <div class="lux-card__meta"><span>${i.kind === 'sunglasses' ? 'Sun' : 'Optical'}${i.colours.length > 1 ? ` · ${i.colours.length} finishes` : ''}</span><b>${i.price ? (i.colours.length > 1 ? 'from ' : '') + priceHTML(i) : 'Enquire'}</b></div></a>`;
     }).join('') || '<p class="empty">No pieces match.</p>';
     $('#more').hidden = list.length <= shown;
   }

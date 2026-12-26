@@ -13,6 +13,7 @@ window.Shop = (() => {
     if ((pr.start && d < pr.start) || (pr.end && d > pr.end)) return false;
     // Parham Nov 23: Ray-Ban Meta (smart) never gets store-wide/kind promos; only a promo naming its brand or slug.
     const meta = item.smart || /meta/i.test(item.brand || '');
+    if ((s.notBrands || []).includes(item.brand)) return false;
     if (s.all) return !meta;
     return (s.brands || []).includes(item.brand) || (s.slugs || []).includes(item.slug) || (!meta && (s.kinds || []).includes(item.kind));
   }
@@ -23,6 +24,13 @@ window.Shop = (() => {
     const best = promos.filter((p) => !p.code && applies(p, item)).sort((a, b) => off(b, item.price) - off(a, item.price))[0];
     return best ? { price: +(item.price - off(best, item.price)).toFixed(2), was: item.price, label: best.label } : null;
   }
+  // Percent off prescription lenses and frame + lens specials: promos with "lenses": true (0 = none).
+  const lensPct = (item) => Math.max(0, ...promos.filter((p) => !p.code && p.lenses && p.type === 'percent' && applies(p, item)).map((p) => p.value));
+  // Sale bar on shop pages while a promo with "banner" text is running (Toronto dates).
+  promosReady.then(() => {
+    const d = today(), p = promos.find((x) => x.banner && !(x.start && d < x.start) && !(x.end && d > x.end)), nav = document.querySelector('.shop-nav');
+    if (p && nav) nav.insertAdjacentHTML('afterend', `<p style="margin:0;padding:11px 16px;background:#a33b24;color:#fff;text-align:center;font:500 13px/1.5 var(--sans)">${esc(p.banner)}</p>`);
+  });
   // Checkout code → discount amount on this item (0 if the code doesn't apply).
   function codeDiscount(code, item, price) {
     const pr = promos.find((p) => p.code && p.code.toUpperCase() === String(code || '').trim().toUpperCase() && applies(p, item));
@@ -79,5 +87,5 @@ window.Shop = (() => {
   }
   document.addEventListener('DOMContentLoaded', compareBar);
 
-  return { fmt, esc, brandSlug, promosReady, sale, codeDiscount, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
+  return { fmt, esc, brandSlug, promosReady, sale, lensPct, codeDiscount, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
 })();

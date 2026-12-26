@@ -79,7 +79,7 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a></p>
 </footer>
 
-<script src="common.js"></script>
+<script src="common.js?v=1226"></script>
 <script>
 (async () => {
   const { esc, priceHTML, promosReady } = Shop;
@@ -119,7 +119,7 @@
 
   const card = (p) => {
     const href = `product.html?p=${encodeURIComponent(p.slug)}${p.legacy ? '' : '&b=' + encodeURIComponent(p.brand)}`;
-    const note = p.deal ? `<span class="c-note c-note--stock">Online special · C$${p.deal} with single vision lenses</span>` : p.inStore ? '<span class="c-note c-note--stock">In the boutique</span>' : p.clearance ? '<span class="c-note">Clearance</span>' : p.limited ? '<span class="c-note">Limited edition</span>' : p.isNew ? '<span class="c-note">New season</span>' : '';
+    const note = p.deal ? `<span class="c-note c-note--stock">Online special · C$${+(p.deal * (1 - Shop.lensPct(p) / 100)).toFixed(2)} with single vision lenses</span>` : p.inStore ? '<span class="c-note c-note--stock">In the boutique</span>' : p.clearance ? '<span class="c-note">Clearance</span>' : p.limited ? '<span class="c-note">Limited edition</span>' : p.isNew ? '<span class="c-note">New season</span>' : '';
     return `<a class="c-card" href="${href}">
       <div class="c-card__img">${note}
         <img src="../${esc(p.img)}" alt="${esc(p.brand + ' ' + p.title)}" loading="lazy" width="600" height="450">

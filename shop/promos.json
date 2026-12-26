@@ -1,5 +1,5 @@
 {
-  "_help": "Each promo: id, label, scope {all|brands|slugs|kinds}, type percent|amount, value, start/end (YYYY-MM-DD, Toronto), optional code (checkout only). Best single promo wins. Luxottica brands have MAP: prefer a code.",
+  "_help": "Each promo: id, label, scope {all|brands|slugs|kinds}, type percent|amount, value, start/end (YYYY-MM-DD, Toronto), optional code (checkout only). Best single promo wins. Luxottica brands have MAP: prefer a code. scope.notBrands = leave these out. \"lenses\": true also takes the % off prescription lenses. \"banner\" = text bar on shop pages while it runs.",
   "promos": [
     {
       "id": "eplx4-boutique",
@@ -251,6 +251,30 @@
       "value": 30,
       "start": "2026-12-26",
       "end": "2026-12-27"
+    },
+    {
+      "id": "boxing-day-40",
+      "label": "Boxing Day - 40% off, online only (today only)",
+      "scope": {
+        "kinds": [
+          "glasses",
+          "sunglasses"
+        ],
+        "notBrands": [
+          "Ray-Ban",
+          "Versace",
+          "Ralph Lauren",
+          "Polo Ralph Lauren",
+          "Ralph",
+          "Prada"
+        ]
+      },
+      "type": "percent",
+      "value": 40,
+      "lenses": true,
+      "start": "2026-12-26",
+      "end": "2026-12-26",
+      "banner": "Boxing Day, today only: 40% off frames, sunglasses and prescription lenses. Online only. Not included: contact lenses, Ray-Ban, Ray-Ban Meta, Versace, Ralph Lauren, Polo, Ralph and Prada."
     }
   ]
 }
