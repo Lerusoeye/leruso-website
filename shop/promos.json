@@ -259,14 +259,6 @@
         "kinds": [
           "glasses",
           "sunglasses"
-        ],
-        "notBrands": [
-          "Ray-Ban",
-          "Versace",
-          "Ralph Lauren",
-          "Polo Ralph Lauren",
-          "Ralph",
-          "Prada"
         ]
       },
       "type": "percent",
@@ -274,7 +266,7 @@
       "lenses": true,
       "start": "2026-12-26",
       "end": "2026-12-26",
-      "banner": "Boxing Day, today only: 40% off frames, sunglasses and prescription lenses. Online only. Not included: contact lenses, Ray-Ban, Ray-Ban Meta, Versace, Ralph Lauren, Polo, Ralph and Prada."
+      "banner": "Boxing Day, today only: 40% off frames, sunglasses and prescription lenses. Online only. Not included: contact lenses and Ray-Ban Meta."
     }
   ]
 }
