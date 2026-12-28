@@ -22,7 +22,7 @@ window.Shop = (() => {
   function sale(item) {
     if (!item.price) return null;
     const best = promos.filter((p) => !p.code && applies(p, item)).sort((a, b) => off(b, item.price) - off(a, item.price))[0];
-    return best ? { price: +(item.price - off(best, item.price)).toFixed(2), was: item.price, label: best.label } : null;
+    return best ? { price: +(item.price - off(best, item.price)).toFixed(2), was: item.price, label: best.label, pct: best.type === 'percent' } : null;
   }
   // Percent off prescription lenses and frame + lens specials: promos with "lenses": true (same %) or a number (0 = none).
   const lensPct = (item) => Math.max(0, ...promos.filter((p) => !p.code && p.lenses && p.type === 'percent' && applies(p, item)).map((p) => (p.lenses === true ? p.value : p.lenses)));
@@ -32,7 +32,10 @@ window.Shop = (() => {
     if (p && nav) nav.insertAdjacentHTML('afterend', `<p style="margin:0;padding:11px 16px;background:#a33b24;color:#fff;text-align:center;font:500 13px/1.5 var(--sans)">${esc(p.banner)}</p>`);
   });
   // Checkout code → discount amount on this item (0 if the code doesn't apply).
+  // Parham Dec 28: codes are for regular-price pieces only. While a sale, clearance or online special is on for an item, no code works on it.
+  const isSpecial = (item) => !!item.deal || promos.some((p) => !p.code && applies(p, item));
   function codeDiscount(code, item, price) {
+    if (isSpecial(item)) return null;
     const pr = promos.find((p) => p.code && p.code.toUpperCase() === String(code || '').trim().toUpperCase() && applies(p, item));
     return pr ? { amount: off(pr, price), label: pr.label } : null;
   }
@@ -87,5 +90,5 @@ window.Shop = (() => {
   }
   document.addEventListener('DOMContentLoaded', compareBar);
 
-  return { fmt, esc, brandSlug, promosReady, sale, lensPct, codeDiscount, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
+  return { fmt, esc, brandSlug, promosReady, sale, lensPct, codeDiscount, isSpecial, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
 })();

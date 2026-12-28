@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css?v=1228b">
+<link rel="stylesheet" href="shop.css?v=1228c">
 <link rel="stylesheet" href="limited/limited.css">
 </head>
 <body class="shop-light">
@@ -40,7 +40,7 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a></p>
 </footer>
 
-<script src="common.js?v=1226c"></script>
+<script src="common.js?v=1228c"></script>
 <script src="trust.js?v=1228"></script>
 <script>
 (async () => {
@@ -49,11 +49,12 @@
   const $ = (s, r = document) => r.querySelector(s);
   const KIND = { glasses: 'Eyeglasses', sunglasses: 'Sunglasses', contacts: 'Contact lenses' };
   const qs = new URLSearchParams(location.search), slug = qs.get('p'), brand = qs.get('b');
-  let p, L;
+  let p, L, SURFACED = [];
   try {
     L = await fetch('lenses.json', { cache: 'no-cache' }).then((r) => r.json());
     if (brand) p = (await brandItems(brand))[slug];
     else p = (await fetch('products.json', { cache: 'no-cache' }).then((r) => r.json())).find((x) => x.slug === slug);
+    SURFACED = (await fetch('surfaced.json', { cache: 'no-cache' }).then((r) => r.json())).slugs;
     await promosReady;
   } catch { $('#root').innerHTML = '<p class="empty">This page could not load. Please call (905) 881-4123.</p>'; return; }
   if (!p) { $('#root').innerHTML = '<p class="empty">We couldn’t find that piece. <a href="/shop/">Back to the shop →</a></p>'; return; }
@@ -341,7 +342,12 @@
     blue:  { '150': [4, -4, -2, -4, 70], air: [4, -8, -2, -8, 70], '167': [4, -8, -2, -8, 80] },
   };
   const isMeta = p.smart || /meta/i.test(p.brand || ''); // Parham Nov 23: no C$350 lens offer on Ray-Ban Meta
+  // Parham Dec 28: a % sale replaces the free stock lenses (never both). A checkout code, like the 10% welcome code, is always extra.
+  // Parham Dec 28: rimless / drilled frames need surfaced lenses, so never the free stock lenses (list: surfaced.json).
+  const surfaced = SURFACED.includes(p.slug) || /rimless|drill|shield/i.test(p.rim || '');
+  const onSale = () => !p.deal && !!(saleNow() || {}).pct;
   function stockOffer() {
+    if (onSale() || (surfaced && !p.deal)) return null;
     if (p.kind === 'contacts' || isMeta || !state.lensOn || state.pick.rx !== 'sv' || (framePrice() < 350 && !p.deal)) return null;
     const o = optOf('design'); if (!o || !['hc', 'trio', 'blue'].includes(o.id)) return null;
     if ((state.pick.light || 'clear') !== 'clear') return null;
@@ -379,6 +385,7 @@
     if (!state.lensOn) return colour + 'Frame only';
     return colour + stepsFor().map((s) => { const o = optOf(s.id); return o ? `${s.title}: ${o.name}${o.choices && state.choices[s.id] ? ' (' + state.choices[s.id] + ')' : ''}` : null; }).filter(Boolean).join(' · ');
   }
+  const cannotRx = () => /^no/i.test(p.rx || '') || (p.specs || []).some(([k, v]) => /rx/i.test(k) && /^no/i.test(v)) || /not suitable for prescription/i.test(p.about || '') || !!p.smart;
   function renderConfig() {
     const c = $('#config');
     if (p.kind === 'contacts') {
@@ -395,8 +402,7 @@
       $('#boxes').addEventListener('change', (e) => { state.boxes = +e.target.value; renderBuy(); });
       return;
     }
-    const noRx = /^no/i.test(p.rx || '') || (p.specs || []).some(([k, v]) => /rx/i.test(k) && /^no/i.test(v)) || /not suitable for prescription/i.test(p.about || '') || p.smart;
-    if (noRx) { c.innerHTML = `<div class="panel"><h2>Lenses</h2><p class="fine" style="font-size:14px">${p.smart ? 'Prescription lenses for smart glasses are ordered through the boutique. Call us and we’ll take care of it.' : 'This frame comes with its original lenses and isn’t suitable for prescription lenses. Ask us for a similar style that is.'}</p></div>`; return; }
+    if (cannotRx()) { c.innerHTML = `<div class="panel"><h2>Lenses</h2><p class="fine" style="font-size:14px">${p.smart ? 'Prescription lenses for smart glasses are ordered through the boutique. Call us and we’ll take care of it.' : 'This frame comes with its original lenses and isn’t suitable for prescription lenses. Ask us for a similar style that is.'}</p></div>`; return; }
     const steps = stepsFor();
     c.innerHTML = `<div class="panel"><h2>Lenses</h2><div class="opts">
         <button class="opt" data-on="0" aria-pressed="${!state.lensOn}"><b>Frame only<span>Included</span></b><small>${p.kind === 'sunglasses' ? 'With the original sun lenses' : 'With display lenses'}</small></button>
@@ -575,6 +581,44 @@
   }
 
   /* ---------- add to bag (checkout, shipping and HST happen in the bag) ---------- */
+  /* ---------- "Your lenses could be free" (Parham Dec 28): asks for the prescription, answers from stockOffer() ---------- */
+  const freeLensFrame = () => p.kind !== 'contacts' && !isMeta && !surfaced && !p.deal && !onSale() && framePrice() >= 350 && !cannotRx();
+  function lensDialog() {
+    const v = (from, to) => { const o = []; for (let n = to; n >= from - 1e-9; n -= 0.25) o.push(+n.toFixed(2)); return o; };
+    const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2), r = state.rx || {};
+    const pick = (id, label, list, none) => `<select class="rx-in" data-fl="${id}" aria-label="${label}"><option value="">${none}</option>${list.map((n) => { const s = n ? sign(n) : '0.00'; return `<option value="${s}"${r[id] === s ? ' selected' : ''}>${n ? s : '0.00 (plano)'}</option>`; }).join('')}</select>`;
+    const row = (e, t) => `<tr><th>${t}</th><td>${pick(e + 'Sph', t + ' sphere', v(-20, 12), 'Choose')}</td><td>${pick(e + 'Cyl', t + ' cylinder', v(-6, -0.25), 'None')}</td></tr>`;
+    const sun = p.kind === 'sunglasses', d = document.createElement('dialog'); d.className = 'fl'; d.setAttribute('aria-labelledby', 'flT');
+    d.innerHTML = `<button class="fl__x" type="button" aria-label="Close">×</button><div class="fl__b"><p class="eyebrow">With this frame</p><h2 id="flT" tabindex="-1" autofocus>${sun ? 'Clear prescription lenses could be free.' : 'Your lenses could be free.'}</h2>
+      <p>${sun ? 'Love this frame for every day? We can fit it with clear single vision lenses. Enter your prescription and see right away.' : 'Do you wear single vision glasses? Enter your prescription and see right away.'}</p>
+      <table class="rx-table"><tr><th></th><th>Sphere (SPH)</th><th>Cylinder (CYL)</th></tr>${row('od', 'Right (OD)')}${row('os', 'Left (OS)')}</table>
+      <p class="err" role="alert"></p><button class="btn btn--gold" type="button" data-go>Check my lenses</button>
+      <button class="fl__no" type="button" data-no>I don't have it with me</button></div>`;
+    document.body.append(d);
+    const close = () => { try { sessionStorage.setItem('leruso-fl', '1'); } catch {} d.close(); };
+    d.addEventListener('close', () => { try { sessionStorage.setItem('leruso-fl', '1'); } catch {} d.remove(); });
+    d.addEventListener('click', (e) => { if (e.target === d) close(); });
+    d.querySelector('.fl__x').addEventListener('click', close); d.querySelector('[data-no]').addEventListener('click', close);
+    d.querySelector('[data-go]').addEventListener('click', () => {
+      const g = (id) => d.querySelector(`[data-fl="${id}"]`).value;
+      if (!g('odSph') || !g('osSph')) return (d.querySelector('.err').textContent = 'Please choose the sphere for both eyes.');
+      state.lensOn = true; state.rxWay = 'enter'; state.rx = { ...(state.rx || {}) }; for (const k of ['odSph', 'odCyl', 'osSph', 'osCyl']) state.rx[k] = g(k);
+      Object.assign(state.pick, { rx: 'sv', design: 'trio', light: 'clear', index: '150' }); state.indexTouched = false; delete state.pick.coat; settle(); renderConfig(); renderBuy();
+      // 1.5 first; if the prescription doesn't fit, the cheapest thinner stock lens that does (lens free, material extra).
+      if (!(stockOffer() || {}).ok) for (const id of ['air', '160', '167']) { const was = state.pick.index; state.pick.index = id; settle(); if (state.pick.index === id && (stockOffer() || {}).ok) { state.indexTouched = true; break; } state.pick.index = was; }
+      settle(); renderConfig(); renderBuy();
+      const so = stockOffer() || {}, extra = +(items() - framePrice()).toFixed(2), full = framePrice() + extra + (so.amount || 0);
+      d.querySelector('.fl__b').innerHTML = so.ok ? `<p class="fl__ok" aria-hidden="true">✓</p><h2 id="flT" tabindex="-1">Congratulations! Your lenses are on us.</h2>
+          <p class="fl__p"><s>${fmt(full)}</s> <b>${fmt(items())}</b></p>
+          <p>${extra > 0 ? `Your anti-reflective lenses are free. This prescription and frame need a stronger, thinner material, so you add only ${fmt(extra)}.` : `You only pay for the frame. Your ${sun ? 'clear ' : ''}single vision, anti-reflective lenses are included.`}</p>
+          <p class="fine">Our optician confirms your prescription before we make your glasses.</p><button class="btn btn--gold" type="button" data-ok>Continue with my free lenses</button>`
+        : `<h2 id="flT" tabindex="-1">Your prescription needs custom lenses.</h2><p>They are not part of the free lens offer, but we make them for you. We filled in your prescription, so you can see your options and prices.</p>
+          <button class="btn btn--gold" type="button" data-ok>See my lens options</button>`;
+      d.querySelector('h2').focus();
+      d.querySelector('[data-ok]').addEventListener('click', () => { close(); const t = $(so.ok ? '#buy' : '#rxPanel'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    });
+    d.showModal();
+  }
   function renderBuy() {
     const b = $('#buy');
     if (!p.price && p.kind !== 'contacts') {   // one-of-a-kind pieces: private enquiry, no online price
@@ -587,20 +631,22 @@
     b.innerHTML = `<div class="total"><span>${esc(summary())}</span><b>${fmt(items())}</b></div>
       <p class="fine">${taxable() ? '+ 13% HST (non-prescription).' : 'No HST on prescription eyewear.'} ${p.kind === 'contacts' ? (more ? `Add ${more} more box${more > 1 ? 'es' : ''} for <b>free shipping</b>, or add any glasses.` : '<b>Free shipping</b> on this order.') : '<b>Free shipping</b> on glasses.'}</p>
       ${p.kind === 'contacts' && /colou?r/i.test(p.title) ? `<label class="toggle" style="white-space:normal"><input type="checkbox" id="plano" ${state.plano ? 'checked' : ''}> No prescription power (0.00), colour only. HST applies.</label>` : ''}
-      ${(() => { const so = stockOffer(); if (!so) return p.deal && state.lensOn && state.pick.rx === 'sv' ? `<p class="fine">Online special: this frame with single vision stock lenses (Essential or Anti-reflective) for ${fmt(p.deal)}, when your prescription fits our stock range.</p>` : !isMeta && framePrice() >= 350 && state.lensOn && state.pick.rx === 'sv' ? '<p class="fine">Frames from C$350: stock single vision lenses (Essential or Anti-reflective) 100% off, or Blue-light for C$75, when your prescription fits our stock range. Thinner materials pay only their upgrade; not on 1.74.</p>' : '';
-        return so.ok ? `<p class="stock-offer"><b>Stock lens offer: ${esc(so.label)} (−${fmt(so.amount)})</b><br><small>${p.deal ? 'Online special.' : 'With frames from C$350.'} We confirm your prescription before ordering.</small></p>`
+      ${(() => { const so = stockOffer(); if (!so) return p.deal && state.lensOn && state.pick.rx === 'sv' ? `<p class="fine">Online special: this frame with single vision stock lenses (Essential or Anti-reflective) for ${fmt(p.deal)}, when your prescription fits our stock range.</p>` : !isMeta && !surfaced && !onSale() && framePrice() >= 350 && state.lensOn && state.pick.rx === 'sv' ? '<p class="fine">Frames from C$350: stock single vision lenses (Essential or Anti-reflective) 100% off, or Blue-light for C$75, when your prescription fits our stock range. Thinner materials pay only their upgrade; not on 1.74.</p>' : '';
+        return so.ok ? `<p class="stock-offer"><b>Your lenses are on us: ${esc(so.label)} (−${fmt(so.amount)})</b><br><small>${p.deal ? 'Online special.' : 'With frames from C$350.'} We confirm your prescription before ordering.</small></p>`
           : `<p class="fine">${p.deal ? 'Frame + stock lens special' : 'Stock lens offer (frames from C$350)'}: ${esc(so.why)}.</p>`; })()}
       <p class="err" id="err" role="alert"></p>
+      ${freeLensFrame() && !(stockOffer() || {}).ok ? `<button class="free-lens" type="button" id="freeLens"><b>${p.kind === 'sunglasses' ? 'Clear prescription lenses could be free with this frame' : 'Your lenses could be free with this frame'}</b><span>Check my prescription →</span></button>` : ''}
       <button class="btn btn--gold" type="button" id="add">Add to bag · ${fmt(items())}</button>
       <p class="fine" id="added"></p>
       ${lux ? '' : Trust.list({ kind: p.kind, brand: p.brand, rx: state.lensOn, inStore, final: !!(p.limited || p.clearance) })}`;
     if ($('#plano')) $('#plano').addEventListener('change', (e) => { state.plano = e.target.checked; renderBuy(); });
+    if ($('#freeLens')) $('#freeLens').addEventListener('click', () => lensDialog());
     $('#add').addEventListener('click', () => {
       const missing = state.lensOn && stepsFor().find((st) => (optOf(st.id) || {}).choices && !state.choices[st.id]);
       if (missing) return ($('#err').textContent = `Please choose a ${optOf(missing.id).name} colour.`);
       if (state.lensOn && state.rxWay === 'enter' && !(state.rx.odSph || state.rx.osSph)) return ($('#err').textContent = 'Please enter your prescription, or choose another option under "Your prescription".');
       Shop.bag.add({ slug: p.slug, brand: p.brand, title: p.title, kind: p.kind, b: brand || '', img: (p.images || [])[0] || '', config: summary() + rxSummary() + ((stockOffer() || {}).ok ? ' · Stock lens offer: ' + stockOffer().label : ''), price: items(),
-        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, final: !!(p.limited || p.clearance), contacts: lens });
+        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, final: !!(p.limited || p.clearance), deal: !!p.deal, contacts: lens });
       $('#added').innerHTML = `<span role="status">Added to your bag.</span> <a class="btn btn--gold" style="margin-top:8px" href="/shop/bag/">Go to bag (${Shop.bag.get().length})</a>`;
     });
   }
@@ -608,6 +654,9 @@
   // Buy box right after the colours, details below it (Parham Dec 28: as smooth as Sunglass Hut)
   if (!lux) $('#buy').after(...document.querySelectorAll('#root .lux-facts, #root .specs, #root p.fine[data-about]'));
   if (!lux) $('#root').insertAdjacentHTML('beforeend', Trust.who);
+  // Opens by itself once per visit; after that the gold button by "Add to bag" opens it.
+  let seen = true; try { seen = !!sessionStorage.getItem('leruso-fl'); } catch {}
+  if (freeLensFrame() && !seen) setTimeout(() => { if (!state.lensOn && !document.querySelector('dialog[open], .lightbox')) lensDialog(); }, 1800);
   const cmpLabel = () => ($('#cmpBtn').textContent = Shop.compare.has(p.slug) ? '✓ In compare' : '+ Compare');
   if (p.kind === 'contacts') $('#cmpBtn').hidden = true; else cmpLabel();
   $('#cmpBtn').addEventListener('click', () => { const ok = Shop.compare.toggle({ slug: p.slug, b: brand || '', brand: p.brand, title: p.title, img: (p.images || [])[0] || '' });

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles.css">
-<link rel="stylesheet" href="../shop.css?v=1228b">
+<link rel="stylesheet" href="../shop.css?v=1228c">
 <style>
   .bag { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); padding-top: 30px; }
   @media (max-width: 900px) { .bag { grid-template-columns: minmax(0, 1fr); } }
@@ -61,7 +61,7 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a></p>
 </footer>
 
-<script src="../common.js?v=1226c"></script>
+<script src="../common.js?v=1228c"></script>
 <script src="../trust.js?v=1228"></script>
 <script>
 (async () => {
@@ -75,8 +75,9 @@
   const PROV = Object.keys(RATE), rate = () => RATE[/^Ship/.test(state.delivery) ? state.prov : 'Ontario'];
   await promosReady;
 
+  const item = (l) => ({ ...l, inStore: !l.specialOrder });
   function totals(lines) {
-    const disc = lines.map((l) => (state.code ? codeDiscount(state.code, l, l.price) : null));
+    const disc = lines.map((l) => (state.code ? codeDiscount(state.code, item(l), l.price) : null));
     const net = lines.map((l, i) => l.price - ((disc[i] || {}).amount || 0));
     const items = net.reduce((a, b) => a + b, 0);
     const ship = /^Ship/.test(state.delivery) ? shippingFor(lines) : 0;
@@ -140,8 +141,8 @@
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
     $('#delivery').addEventListener('change', (e) => { state.delivery = e.target.value; keepForm(render); });
     if ($('#prov')) $('#prov').addEventListener('change', (e) => { state.prov = e.target.value; keepForm(render); });
-    $('#apply').addEventListener('click', () => { const c = $('#code').value.trim(); const ok = !c || lines.some((l) => codeDiscount(c, l, l.price));
-      state.code = ok ? c : ''; keepForm(render); if (!ok) $('#err').textContent = 'That code isn’t valid for these items.'; });
+    $('#apply').addEventListener('click', () => { const c = $('#code').value.trim(); const ok = !c || lines.some((l) => codeDiscount(c, item(l), l.price));
+      state.code = ok ? c : ''; keepForm(render); if (!ok) $('#err').textContent = lines.some((l) => Shop.isSpecial(item(l))) ? 'Codes work on regular-price pieces. Yours already has a special price.' : 'That code isn’t valid for these items.'; });
     document.querySelectorAll('input[name="ins"]').forEach((r) => r.addEventListener('change', () => { state.ins = r.value; keepForm(render); }));
     $('#f').addEventListener('submit', (e) => { e.preventDefault(); send(lines, t, (e.submitter || {}).value === 'paypal'); });
   }
