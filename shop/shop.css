@@ -301,3 +301,7 @@ select.rx-in { padding: 0 4px; appearance: auto; }
 .fl__ok { width: 54px; height: 54px; margin: 0 auto !important; border-radius: 50%; background: #4f8a5b; color: #fff !important; font-size: 28px; line-height: 54px !important; }
 .fl__p b { font: 400 38px/1 var(--serif); color: #8c6a2c; } .fl__p s { color: #6b6457; font-size: 18px; margin-right: 6px; }
 .free-lens { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; text-align: left; margin: 0 0 12px; padding: 13px 15px; border: 1px solid #a9823d; border-radius: 10px; background: #fbf4e6; color: #1d1a15; font: 400 14px/1.4 var(--sans); cursor: pointer; } .free-lens span { color: #8c6a2c; font-weight: 600; }
+
+/* Women / Men switch on the shop page */
+.c-for { display: inline-flex; width: 100%; gap: 8px; } .c-for button { min-height: 42px; padding: 0 20px; border: 1px solid rgba(169, 130, 61, .5); border-radius: 999px; background: #fff; color: #1d1a15; font: 500 14px/1 var(--sans); cursor: pointer; }
+.c-for button[aria-pressed="true"] { background: #a9823d; border-color: #a9823d; color: #fff; }

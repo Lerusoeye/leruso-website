@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css?v=1228c">
+<link rel="stylesheet" href="shop.css?v=1228d">
 <link rel="stylesheet" href="collection.css">
 </head>
 <body class="shop-light collection">
@@ -38,6 +38,9 @@
   </section>
 
   <div class="c-bar">
+    <div class="c-for" role="group" aria-label="Women or men">
+      <button data-for="" aria-pressed="true">Everyone</button><button data-for="women" aria-pressed="false">Women</button><button data-for="men" aria-pressed="false">Men</button>
+    </div>
     <div class="c-tabs" role="group" aria-label="Category">
       <button class="c-tab" data-kind="all" aria-pressed="true">All</button>
       <button class="c-tab" data-kind="glasses" aria-pressed="false">Eyeglasses</button>
@@ -86,10 +89,11 @@
 (async () => {
   const { esc, priceHTML, promosReady } = Shop;
   const $ = (s) => document.querySelector(s);
-  let all = [], tryable = {};
+  let all = [], tryable = {}, GENDER = {};
   fetch('tryon.json', { cache: 'no-cache' }).then((r) => r.json()).then((t) => { tryable = t; document.querySelectorAll('.c-card').length && render(); }).catch(() => {});
   try {
     const [cat, legacy] = await Promise.all([fetch('catalog.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('products.json', { cache: 'no-cache' }).then((r) => r.json()), promosReady]);
+    GENDER = await fetch('gender.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({}));
     const have = new Set(cat.map((x) => x.brand));
     const LEGACY_OK = ['Tom Ford', 'Chopard', 'Fred', 'Vintage', 'Jacques Marie Mage', 'Zilli', 'Silhouette', 'ic! berlin', 'T Henri', 'Akoni', 'Dita'];
     const extra = legacy.filter((p) => p.kind !== 'contacts' && LEGACY_OK.includes(p.brand) && !have.has(p.brand)).map((p) => ({ ...p, img: p.images[0], img2: p.images[1], legacy: true }));
@@ -111,12 +115,16 @@
   // links from the home page: /shop/#glasses, #sunglasses go straight to that part of the collection; #contacts has its own page
   if (location.hash === '#contacts') { location.replace('/shop/contacts/'); return; }
   const params = new URLSearchParams(location.search);
+  let who = ['women', 'men'].includes(params.get('for')) ? params.get('for') : '';
+  // The address keeps the choice, so /shop/?for=women can be shared or used in an ad.
+  const keepURL = () => { const q = new URLSearchParams(); if (house) q.set('brand', house); if (who) q.set('for', who); history.replaceState(null, '', location.pathname + (q + '' ? '?' + q : '') + location.hash); };
+  const forWho = (p) => !who || GENDER[p.slug] === who[0] || GENDER[p.slug] === 'u';
   let house = params.get('brand') || '', kind = (location.hash || '').replace('#', '') || 'all', page = 50, shown = 50;
   const houses = [...new Set(all.map((p) => p.brand))].sort();
   $('#houses').innerHTML = `<button data-h="" aria-pressed="${!house}">All houses</button>` + houses.map((h) => `<button data-h="${esc(h)}" aria-pressed="${h === house}">${esc(h)}</button>`).join('');
   $('#houses').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     house = b.dataset.h; $('#houses').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    history.replaceState(null, '', location.pathname + (house ? '?brand=' + encodeURIComponent(house) : '') + location.hash); shown = page; render();
+    keepURL(); shown = page; render();
   }));
 
   const card = (p) => {
@@ -133,7 +141,7 @@
   };
   function render() {
     const q = $('#q').value.trim().toLowerCase(), s = $('#sort').value, st = $('#instock').checked;
-    let list = all.filter((p) => (kind === 'all' || p.kind === kind || (kind === 'clearance' && p.clearance) || (kind === 'special' && p.deal)) && (!house || p.brand === house) && (!st || p.inStore) && (!q || (p.brand + ' ' + p.title).toLowerCase().includes(q)));
+    let list = all.filter((p) => (kind === 'all' || p.kind === kind || (kind === 'clearance' && p.clearance) || (kind === 'special' && p.deal)) && (!house || p.brand === house) && forWho(p) && (!st || p.inStore) && (!q || (p.brand + ' ' + p.title).toLowerCase().includes(q)));
     if (s === 'low') list.sort((a, c) => (a.price || 1e9) - (c.price || 1e9)); else if (s === 'high') list.sort((a, c) => (c.price || 0) - (a.price || 0)); else list.sort((a, c) => rank[a.slug] - rank[c.slug]);
     $('#count').textContent = `${list.length.toLocaleString('en-CA')} piece${list.length === 1 ? '' : 's'}`;
     let sn = document.getElementById('specialNote');
@@ -145,6 +153,9 @@
     $('#more').hidden = list.length <= shown;
     $('#more').textContent = `Show ${Math.min(page, list.length - shown)} more`;
   }
+  const setWho = (w) => { who = w; document.querySelectorAll('[data-for]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.for === who)); };
+  document.querySelectorAll('[data-for]').forEach((x) => x.addEventListener('click', () => { setWho(x.dataset.for); keepURL(); shown = page; render(); }));
+  setWho(who);
   const setKind = (k) => { kind = ['glasses', 'sunglasses', 'clearance', 'special'].includes(k) ? k : 'all'; document.querySelectorAll('.c-tab[data-kind]').forEach((t) => t.setAttribute('aria-pressed', t.dataset.kind === kind)); shown = page; render(); };
   document.querySelectorAll('.c-tab[data-kind]').forEach((t) => t.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search + (t.dataset.kind === 'all' ? '' : '#' + t.dataset.kind)); setKind(t.dataset.kind); }));
   ['q', 'sort', 'instock'].forEach((id) => $('#' + id).addEventListener('input', () => { shown = page; render(); }));
@@ -159,7 +170,7 @@
   $('#grid').addEventListener('click', (e) => { const t = e.target.closest('[data-try]'); if (!t) return; e.preventDefault(); location.href = '/shop/try-on/?p=' + encodeURIComponent(t.dataset.try); });
   document.querySelectorAll('[data-year]').forEach((e) => (e.textContent = new Date().getFullYear()));
   setKind(kind);
-  if (['glasses', 'sunglasses'].includes(kind) || house) requestAnimationFrame(() => document.querySelector('.c-bar').scrollIntoView({ block: 'start' }));
+  if (['glasses', 'sunglasses'].includes(kind) || house || who) requestAnimationFrame(() => document.querySelector('.c-bar').scrollIntoView({ block: 'start' }));
 })();
 </script>
 </body>
