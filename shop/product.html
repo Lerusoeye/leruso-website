@@ -654,9 +654,9 @@
   // Buy box right after the colours, details below it (Parham Dec 28: as smooth as Sunglass Hut)
   if (!lux) $('#buy').after(...document.querySelectorAll('#root .lux-facts, #root .specs, #root p.fine[data-about]'));
   if (!lux) $('#root').insertAdjacentHTML('beforeend', Trust.who);
-  // Opens by itself once per visit; after that the gold button by "Add to bag" opens it.
+  // Parham Dec 28: opens by itself after 10 seconds, once per visit (again on the next visit); after that the gold button by "Add to bag" opens it.
   let seen = true; try { seen = !!sessionStorage.getItem('leruso-fl'); } catch {}
-  if (freeLensFrame() && !seen) setTimeout(() => { if (!state.lensOn && !document.querySelector('dialog[open], .lightbox')) lensDialog(); }, 1800);
+  if (freeLensFrame() && !seen) setTimeout(() => { if (!state.lensOn && !document.querySelector('dialog[open], .lightbox')) lensDialog(); }, 10000);
   const cmpLabel = () => ($('#cmpBtn').textContent = Shop.compare.has(p.slug) ? '✓ In compare' : '+ Compare');
   if (p.kind === 'contacts') $('#cmpBtn').hidden = true; else cmpLabel();
   $('#cmpBtn').addEventListener('click', () => { const ok = Shop.compare.toggle({ slug: p.slug, b: brand || '', brand: p.brand, title: p.title, img: (p.images || [])[0] || '' });
