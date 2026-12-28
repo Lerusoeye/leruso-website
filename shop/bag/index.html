@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles.css">
-<link rel="stylesheet" href="../shop.css?v=1228">
+<link rel="stylesheet" href="../shop.css?v=1228b">
 <style>
   .bag { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); padding-top: 30px; }
   @media (max-width: 900px) { .bag { grid-template-columns: minmax(0, 1fr); } }
@@ -67,8 +67,11 @@
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
   const { fmt, esc, bag, shippingFor, boxesToFree, codeDiscount, promosReady } = Shop;
   const $ = (s) => document.querySelector(s);
-  const HST = 0.13;
-  const state = { delivery: 'Pick up at the boutique (Thornhill)', code: '', ins: 'none' };
+  // GST/HST by the province we ship to (CRA table, Dec 28 2026). Pickup = Ontario.
+  const RATE = { Ontario: .13, Alberta: .05, 'British Columbia': .05, Manitoba: .05, 'New Brunswick': .15, 'Newfoundland and Labrador': .15, 'Northwest Territories': .05, 'Nova Scotia': .14, Nunavut: .05, 'Prince Edward Island': .15, Quebec: .05, Saskatchewan: .05, Yukon: .05 };
+  const WAIT = ['Saskatchewan'];   // we confirm the tax first
+  const state = { delivery: 'Pick up at the boutique (Thornhill)', code: '', ins: 'none', prov: 'Ontario' };
+  const PROV = Object.keys(RATE), rate = () => RATE[/^Ship/.test(state.delivery) ? state.prov : 'Ontario'];
   await promosReady;
 
   function totals(lines) {
@@ -76,7 +79,7 @@
     const net = lines.map((l, i) => l.price - ((disc[i] || {}).amount || 0));
     const items = net.reduce((a, b) => a + b, 0);
     const ship = /^Ship/.test(state.delivery) ? shippingFor(lines) : 0;
-    const tax = net.reduce((a, n, i) => a + (lines[i].taxable ? n * HST : 0), 0) + ship * HST;
+    const tax = net.reduce((a, n, i) => a + (lines[i].taxable ? n * rate() : 0), 0) + ship * rate();
     const off = disc.reduce((a, d) => a + ((d || {}).amount || 0), 0);
     return { items, ship, tax: +tax.toFixed(2), off, label: (disc.find(Boolean) || {}).label, total: +(items + ship + tax).toFixed(2) };
   }
@@ -85,28 +88,33 @@
     const lines = bag.get();
     if (!lines.length) { $('#root').innerHTML = '<p class="empty">Your bag is empty. <a href="/shop/" style="color:var(--gold-2)">Discover the collection →</a></p>'; return; }
     const t = totals(lines);
+    // Pay right away: frames without prescription lenses, picked up, or shipped where QuickBooks has the tax code.
+    const shipping = /^Ship/.test(state.delivery), payNow = lines.every((l) => !l.rx && l.kind !== 'contacts') && (!shipping || !WAIT.includes(state.prov));
+    state.payNow = payNow;
     const onlyCL = lines.every((l) => l.kind === 'contacts');
     const tip = onlyCL && /^Ship/.test(state.delivery) && t.ship ? (() => { const c = lines.find((l) => l.contacts); const n = c ? boxesToFree(c.contacts) : 0;
       return `<p class="hint">Add ${n} more box${n > 1 ? 'es' : ''} of ${esc(c.title)}, or any glasses, and shipping is free.</p>`; })() : '';
     $('#root').innerHTML = `<div class="bag">
       <section>${lines.map((l, i) => `<div class="line">
           <img src="/${esc(l.img)}" alt="">
-          <div><div class="line__b">${esc(l.brand)}</div><div class="line__t">${esc(l.title)}</div><div class="line__c">${esc(l.config)}${l.taxable ? ' · HST applies' : ''}</div>
+          <div><div class="line__b">${esc(l.brand)}</div><div class="line__t">${esc(l.title)}</div><div class="line__c">${esc(l.config)}${l.taxable ? ' · taxable' : ''}</div>${l.kind === 'contacts' ? '' : `<div class="line__c">${l.specialOrder ? 'Special order · about 10–14 business days' : 'In the boutique · ships in 1–2 business days'}${l.rx ? ', plus 5–10 for your lenses' : ''}</div>`}
             <button class="line__x" data-rm="${i}">Remove</button></div>
           <div class="line__p">${fmt(l.price)}</div></div>`).join('')}
         <p style="margin-top:14px"><a href="/shop/" style="color:var(--gold-2);font-size:14px">← Keep shopping</a></p></section>
       <section class="panel" style="align-self:start">
         <label class="form">Delivery<select id="delivery"><option ${!/^Ship/.test(state.delivery) ? 'selected' : ''}>Pick up at the boutique (Thornhill)</option><option ${/^Ship/.test(state.delivery) ? 'selected' : ''}>Ship to me (Canada)</option></select></label>
+        ${shipping ? `<label class="form">Province<select id="prov" autocomplete="address-level1">${PROV.map((x) => `<option ${x === state.prov ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` : ''}
         ${tip}
         <label class="form">Promo code<span class="promo-row"><input id="code" autocomplete="off" value="${esc(state.code)}"><button class="btn btn--ghost btn--sm" type="button" id="apply">Apply</button></span></label>
         <div><div class="sumrow"><span>Items</span><span>${fmt(t.items + t.off)}</span></div>
           ${t.off ? `<div class="sumrow"><span>${esc(t.label)}</span><span>−${fmt(t.off)}</span></div>` : ''}
           ${/^Ship/.test(state.delivery) ? `<div class="sumrow"><span>Shipping</span><span>${t.ship ? fmt(t.ship) : 'Free'}</span></div>` : ''}
-          <div class="sumrow"><span>HST</span><span>${t.tax ? fmt(t.tax) : 'None (prescription eyewear)'}</span></div>
+          <div class="sumrow"><span>${rate() === .05 ? 'GST' : 'HST'} (${Math.round(rate() * 100)}%)</span><span>${t.tax ? fmt(t.tax) : 'None (prescription eyewear)'}</span></div>
           <div class="sumrow sumrow--total"><span>Total</span><span>${fmt(t.total)}</span></div></div>
         <form class="form" id="f" novalidate>
           <div class="row2"><label>First name<input id="first" autocomplete="given-name" required></label><label>Last name<input id="last" autocomplete="family-name" required></label></div>
           <div class="row2"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Phone<input id="phone" type="tel" autocomplete="tel" required></label></div>
+          ${shipping ? `<label>Address<input id="street" autocomplete="street-address"></label><div class="row2"><label>City<input id="city" autocomplete="address-level2"></label><label>Postal code<input id="postal" autocomplete="postal-code"></label></div>` : ''}
           ${lines.some((l) => l.rx) ? `<label>Prescription<select id="rx"><option>I’ll email or upload it after</option><option>You have it on file at Leruso</option><option>I’ll book an eye exam first</option></select></label>` : ''}
           ${lines.some((l) => l.rx) ? `<fieldset class="ins"><legend>Insurance</legend>
             ${[['none', 'No insurance for this order'], ['self', 'I’ll submit it to my insurance myself', 'We email you an itemized insurance receipt after payment.'],
@@ -122,13 +130,14 @@
           <input id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="ins__consent"><input type="checkbox" id="mkt"> Email me news, new arrivals and offers from Leruso Eyewear. Optional; unsubscribe any time.</label>
           <p class="err" id="err" role="alert"></p>
-          <p class="fine" style="margin:0">By sending this request you agree to our <a href="/policies/terms/" style="color:var(--gold-2)">Terms of Sale</a> and <a href="/policies/privacy/" style="color:var(--gold-2)">Privacy Policy</a>.</p>
-          <button class="btn btn--gold" type="submit" id="send">Request to buy · ${fmt(t.total)}</button>
-          <p class="fine">No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day. </p>
+          <p class="fine" style="margin:0">By ordering you agree to our <a href="/policies/terms/" style="color:var(--gold-2)">Terms of Sale</a> and <a href="/policies/privacy/" style="color:var(--gold-2)">Privacy Policy</a>.</p>
+          <button class="btn btn--gold" type="submit" id="send">${payNow ? 'Pay by card' : 'Request to buy'} · ${fmt(t.total)}</button>
+          <p class="fine">${payNow ? 'Next: a secure QuickBooks payment page, by card or Apple Pay. ' + (lines.some((l) => l.specialOrder) ? 'Special orders ship in about 10–14 business days. If one is back-ordered, you choose: wait, switch or a full refund.' : shipping ? 'We ship within 1–2 business days.' : 'We call you when it is ready to pick up.') : `No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day.`}</p>
           ${Trust.list({ kind: onlyCL ? 'contacts' : 'frames', rx: lines.some((l) => l.rx), inStore: lines.every((l) => !l.specialOrder), final: lines.some((l) => l.final) })}
         </form></section></div>`;
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
     $('#delivery').addEventListener('change', (e) => { state.delivery = e.target.value; keepForm(render); });
+    if ($('#prov')) $('#prov').addEventListener('change', (e) => { state.prov = e.target.value; keepForm(render); });
     $('#apply').addEventListener('click', () => { const c = $('#code').value.trim(); const ok = !c || lines.some((l) => codeDiscount(c, l, l.price));
       state.code = ok ? c : ''; keepForm(render); if (!ok) $('#err').textContent = 'That code isn’t valid for these items.'; });
     document.querySelectorAll('input[name="ins"]').forEach((r) => r.addEventListener('change', () => { state.ins = r.value; keepForm(render); }));
@@ -146,18 +155,21 @@
     if (v('phone').replace(/\D/g, '').length < 10) return ($('#err').textContent = 'Please enter a phone number with area code.');
     if (state.ins === 'direct' && (!v('insCo') || !v('insId') || !v('insHolder'))) return ($('#err').textContent = 'Please fill in your insurance company, member ID and plan holder, or choose another insurance option.');
     if (state.ins === 'direct' && !$('#insOk').checked) return ($('#err').textContent = 'Please tick the box to let us submit the claim for you.');
+    if ($('#street') && (!v('street') || !v('city') || !/^[a-z]\d[a-z][ -]?\d[a-z]\d$/i.test(v('postal')))) return ($('#err').textContent = 'Please enter your address, city and postal code.');
     const btn = $('#send'); btn.disabled = true; btn.textContent = 'Sending…'; $('#err').textContent = '';
     try {
       const r = await fetch(ORDER_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        items: lines.map((l) => ({ slug: l.slug, brand: l.brand, title: l.title, kind: l.kind, config: l.config, price: l.price, specialOrder: l.specialOrder, lens: l.contacts || undefined })),
+        items: lines.map((l) => ({ slug: l.slug, brand: l.brand, title: l.title, kind: l.kind, config: l.config, price: l.price, specialOrder: l.specialOrder, rx: l.kind === 'contacts' ? !l.taxable : !!l.rx, lens: l.contacts || undefined })),
+        payNow: state.payNow, code: state.code, ship: t.ship, address: $('#street') ? { street: v('street'), city: v('city'), prov: v('prov'), postal: v('postal') } : undefined,
         config: `Items ${fmt(t.items)}${t.off ? ` (code ${state.code} −${fmt(t.off)})` : ''} · shipping ${fmt(t.ship)} · HST ${fmt(t.tax)}`, total: t.total,
         first: v('first'), last: v('last'), email: v('email'), phone: v('phone'), delivery: state.delivery, rx: v('rx'), notes: v('notes'), website: v('website'), marketing: !!($('#mkt') && $('#mkt').checked),
         insurance: lines.some((l) => l.rx) ? { method: state.ins || 'none', company: v('insCo'), group: v('insGroup'), member: v('insId'), holder: v('insHolder'), relation: v('insRel'), consent: !!($('#insOk') && $('#insOk').checked) } : undefined }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Something went wrong.');
       bag.clear();
+      if (/^https:\/\/[a-z0-9.-]+\.intuit\.com\//.test(j.payUrl || '')) return location.assign(j.payUrl);
       $('#root').innerHTML = `<div class="ok-box" style="max-width:640px;margin-top:30px"><p class="eyebrow" style="margin:0">Request received · ref ${esc(j.ref)}</p><h2>Thank you, ${esc(v('first'))}.</h2><p class="fine" style="font-size:14px">We’ll confirm your order and send a secure payment link to ${esc(v('email'))}. Questions: (905) 881-4123.</p>${lines.some((l) => l.rx) ? `<p class="fine" style="font-size:14px">Ordering prescription lenses? Measure your pupillary distance (PD) with your camera in under a minute, so we can make your lenses right: <a class="btn btn--gold btn--sm" style="margin-top:8px" href="/shop/fit/?ref=${encodeURIComponent(j.ref)}">Measure your fit →</a></p>` : ''}</div>`;
-    } catch (err) { $('#err').textContent = err.message + ' Please call (905) 881-4123.'; btn.disabled = false; btn.textContent = `Request to buy · ${fmt(t.total)}`; }
+    } catch (err) { $('#err').textContent = err.message + ' Please call (905) 881-4123.'; btn.disabled = false; btn.textContent = `${state.payNow ? 'Pay by card' : 'Request to buy'} · ${fmt(t.total)}`; }
   }
   document.querySelectorAll('[data-year]').forEach((e) => (e.textContent = new Date().getFullYear()));
   render();

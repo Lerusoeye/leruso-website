@@ -282,7 +282,7 @@ select.rx-in { padding: 0 4px; appearance: auto; }
 /* Phones: the menu fits the screen, and brands are one swipe row so frames show sooner */
 @media (max-width: 600px) {
   .shop-nav__links { gap: 14px; } .shop-nav__links a { white-space: nowrap; font-size: 13px; }
-  .shop-nav__links a[href="/"], .shop-nav__links a[href="/shop/"], .shop-nav__links a[href="/shop/contacts/"], .shop-nav__links a[href="/shop/try-on/"] { display: none; }
+  .shop-nav__links a[href="/"], .shop-nav__links:has(.btn) a[href="/shop/"], .shop-nav__links a[href="/shop/contacts/"], .shop-nav__links a[href="/shop/try-on/"] { display: none; }
   .shop-nav__links a.btn.btn--gold { display: inline-flex; padding: 9px 13px; font-size: 10.5px; letter-spacing: .08em; }
   .c-hero { padding-top: 34px !important; padding-bottom: 14px !important; }
   .c-houses { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; margin-top: 18px !important; padding-bottom: 8px; scrollbar-width: none; }
