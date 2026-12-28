@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles.css">
-<link rel="stylesheet" href="../shop.css">
+<link rel="stylesheet" href="../shop.css?v=1228">
 <style>
   .bag { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); padding-top: 30px; }
   @media (max-width: 900px) { .bag { grid-template-columns: minmax(0, 1fr); } }
@@ -61,6 +61,7 @@
 </footer>
 
 <script src="../common.js?v=1226c"></script>
+<script src="../trust.js?v=1228"></script>
 <script>
 (async () => {
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
@@ -123,7 +124,8 @@
           <p class="err" id="err" role="alert"></p>
           <p class="fine" style="margin:0">By sending this request you agree to our <a href="/policies/terms/" style="color:var(--gold-2)">Terms of Sale</a> and <a href="/policies/privacy/" style="color:var(--gold-2)">Privacy Policy</a>.</p>
           <button class="btn btn--gold" type="submit" id="send">Request to buy · ${fmt(t.total)}</button>
-          <p class="fine">No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day. Questions? <a href="tel:+19058814123" style="color:var(--gold-2)">(905) 881-4123</a>.</p>
+          <p class="fine">No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day. </p>
+          ${Trust.list({ kind: onlyCL ? 'contacts' : 'frames', rx: lines.some((l) => l.rx), inStore: lines.every((l) => !l.specialOrder), final: lines.some((l) => l.final) })}
         </form></section></div>`;
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
     $('#delivery').addEventListener('change', (e) => { state.delivery = e.target.value; keepForm(render); });

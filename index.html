@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Parham Dec 28: visitors from outside land on the shop. The Home link (from our own pages), /#section links and ?home still open this page. */
+(() => { let from = ''; try { from = new URL(document.referrer).hostname; } catch {}
+  const ours = from === location.hostname || from.endsWith('.lerusoeyewear.com');
+  if (!ours && !location.hash && !/[?&]home\b/.test(location.search)) location.replace('/shop/' + location.search); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leruso Eyewear — Luxury Eyewear &amp; Eye Exams in Thornhill</title>
 <meta name="description" content="Independent luxury optician in Thornhill, ON. Dior, Gucci, Tom Ford, Saint Laurent, Jacques Marie Mage, Leisure Society and more. Eye exams, contact lenses, all insurance plans with direct billing.">

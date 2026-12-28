@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="shop.css?v=1228">
 <link rel="stylesheet" href="limited/limited.css">
 </head>
 <body class="shop-light">
@@ -41,6 +41,7 @@
 </footer>
 
 <script src="common.js?v=1226c"></script>
+<script src="trust.js?v=1228"></script>
 <script>
 (async () => {
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
@@ -591,18 +592,20 @@
           : `<p class="fine">${p.deal ? 'Frame + stock lens special' : 'Stock lens offer (frames from C$350)'}: ${esc(so.why)}.</p>`; })()}
       <p class="err" id="err" role="alert"></p>
       <button class="btn btn--gold" type="button" id="add">Add to bag · ${fmt(items())}</button>
-      <p class="fine" id="added"></p>`;
+      <p class="fine" id="added"></p>
+      ${lux ? '' : Trust.list({ kind: p.kind, brand: p.brand, rx: state.lensOn, inStore, final: !!(p.limited || p.clearance) })}`;
     if ($('#plano')) $('#plano').addEventListener('change', (e) => { state.plano = e.target.checked; renderBuy(); });
     $('#add').addEventListener('click', () => {
       const missing = state.lensOn && stepsFor().find((st) => (optOf(st.id) || {}).choices && !state.choices[st.id]);
       if (missing) return ($('#err').textContent = `Please choose a ${optOf(missing.id).name} colour.`);
       if (state.lensOn && state.rxWay === 'enter' && !(state.rx.odSph || state.rx.osSph)) return ($('#err').textContent = 'Please enter your prescription, or choose another option under "Your prescription".');
       Shop.bag.add({ slug: p.slug, brand: p.brand, title: p.title, kind: p.kind, b: brand || '', img: (p.images || [])[0] || '', config: summary() + rxSummary() + ((stockOffer() || {}).ok ? ' · Stock lens offer: ' + stockOffer().label : ''), price: items(),
-        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, contacts: lens });
+        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, final: !!(p.limited || p.clearance), contacts: lens });
       $('#added').innerHTML = `Added. <a href="/shop/bag/" style="color:var(--gold-2)">View bag and check out →</a> or keep shopping.`;
     });
   }
   renderPrice(); renderConfig(); renderBuy(); showColourImage();
+  if (!lux) $('#root').insertAdjacentHTML('beforeend', Trust.who);
   const cmpLabel = () => ($('#cmpBtn').textContent = Shop.compare.has(p.slug) ? '✓ In compare' : '+ Compare');
   if (p.kind === 'contacts') $('#cmpBtn').hidden = true; else cmpLabel();
   $('#cmpBtn').addEventListener('click', () => { const ok = Shop.compare.toggle({ slug: p.slug, b: brand || '', brand: p.brand, title: p.title, img: (p.images || [])[0] || '' });

@@ -262,3 +262,29 @@ select.rx-in { padding: 0 4px; appearance: auto; }
 .pd__feat td + td { text-align: center; width: 70px; color: #1d1a15; font-weight: 600; }
 .stock-offer { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #f3efe4; border: 1px solid var(--gold); font-size: 13.5px; }
 .stock-offer small { color: var(--stone); }
+
+/* ---------- Trust blocks (trust.js) ---------- */
+.trust { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: #4a443b; }
+.trust a { color: var(--gold-2); }
+.trust__stars { font-weight: 600; text-decoration: none; }
+.trust__stars span { letter-spacing: .08em; color: var(--gold); }
+.trust ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.trust li { padding-left: 22px; position: relative; }
+.trust li::before { content: "✓"; position: absolute; left: 0; color: #4f8a5b; font-weight: 600; }
+.who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 60px); align-items: center; margin: 70px 0 20px; }
+.who img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 22%; border-radius: 10px; }
+.who h2 { font: 400 clamp(28px, 3.4vw, 40px)/1.15 var(--serif); margin: 8px 0 12px; color: var(--ivory); }
+.who p:not(.eyebrow) { color: #4a443b; line-height: 1.6; }
+.who blockquote { font: italic 400 19px/1.4 var(--serif); margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--gold); color: var(--ivory); }
+.who cite { display: block; font: 400 12px/1.4 var(--sans); color: var(--stone); margin-top: 2px; }
+@media (max-width: 760px) { .who { grid-template-columns: minmax(0, 1fr); } }
+.trust--hero { border: 0; padding: 0; margin: 14px auto 0; justify-items: center; text-align: center; }
+/* Phones: the menu fits the screen, and brands are one swipe row so frames show sooner */
+@media (max-width: 600px) {
+  .shop-nav__links { gap: 14px; } .shop-nav__links a { white-space: nowrap; font-size: 13px; }
+  .shop-nav__links a[href="/"], .shop-nav__links a[href="/shop/"], .shop-nav__links a[href="/shop/contacts/"], .shop-nav__links a[href="/shop/try-on/"] { display: none; }
+  .shop-nav__links a.btn.btn--gold { display: inline-flex; padding: 9px 13px; font-size: 10.5px; letter-spacing: .08em; }
+  .c-hero { padding-top: 34px !important; padding-bottom: 14px !important; }
+  .c-houses { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; margin-top: 18px !important; padding-bottom: 8px; scrollbar-width: none; }
+  .c-houses > * { flex: none; white-space: nowrap; }
+}
