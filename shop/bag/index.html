@@ -24,6 +24,7 @@
   .line__x { background: none; border: 0; color: var(--stone); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 6px 0 0; }
   .sumrow { display: flex; justify-content: space-between; font-size: 14px; color: #4a443b; padding: 4px 0; }
   .sumrow--total { font: 400 26px/1.2 var(--serif); color: var(--ivory); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
+  .pp { background: #ffc439; border-color: #ffc439; color: #111; gap: 6px; letter-spacing: 0; text-transform: none; font-size: 15px; } .pp b { font-weight: 700; font-style: italic; color: #003087; } .pp b i { color: #0070ba; }
   .hint { font-size: 13px; color: #4f8a5b; }
   .ins { border: 1px solid rgba(169, 130, 61, .35); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; margin: 0; }
   .ins legend { font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); padding: 0 6px; }
@@ -64,7 +65,7 @@
 <script src="../trust.js?v=1228"></script>
 <script>
 (async () => {
-  const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
+  const API = 'https://book.lerusoeyewear.com/api', ORDER_API = API + '/order';
   const { fmt, esc, bag, shippingFor, boxesToFree, codeDiscount, promosReady } = Shop;
   const $ = (s) => document.querySelector(s);
   // GST/HST by the province we ship to (CRA table, Dec 28 2026). Pickup = Ontario.
@@ -132,7 +133,8 @@
           <p class="err" id="err" role="alert"></p>
           <p class="fine" style="margin:0">By ordering you agree to our <a href="/policies/terms/" style="color:var(--gold-2)">Terms of Sale</a> and <a href="/policies/privacy/" style="color:var(--gold-2)">Privacy Policy</a>.</p>
           <button class="btn btn--gold" type="submit" id="send">${payNow ? 'Pay by card' : 'Request to buy'} · ${fmt(t.total)}</button>
-          <p class="fine">${payNow ? 'Next: a secure QuickBooks payment page, by card or Apple Pay. ' + (lines.some((l) => l.specialOrder) ? 'Special orders ship in about 10–14 business days. If one is back-ordered, you choose: wait, switch or a full refund.' : shipping ? 'We ship within 1–2 business days.' : 'We call you when it is ready to pick up.') : `No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day.`}</p>
+          ${payNow ? `<button class="btn pp" type="submit" id="sendPP" value="paypal" aria-label="Pay with PayPal, ${fmt(t.total)}"><span>Pay with</span> <b>Pay<i>Pal</i></b></button>` : ''}
+          <p class="fine">${payNow ? 'Card and Apple Pay open a secure QuickBooks page. PayPal opens paypal.com. ' + (lines.some((l) => l.specialOrder) ? 'Special orders ship in about 10–14 business days. If one is back-ordered, you choose: wait, switch or a full refund.' : shipping ? 'We ship within 1–2 business days.' : 'We call you when it is ready to pick up.') : `No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day.`}</p>
           ${Trust.list({ kind: onlyCL ? 'contacts' : 'frames', rx: lines.some((l) => l.rx), inStore: lines.every((l) => !l.specialOrder), final: lines.some((l) => l.final) })}
         </form></section></div>`;
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
@@ -141,14 +143,14 @@
     $('#apply').addEventListener('click', () => { const c = $('#code').value.trim(); const ok = !c || lines.some((l) => codeDiscount(c, l, l.price));
       state.code = ok ? c : ''; keepForm(render); if (!ok) $('#err').textContent = 'That code isn’t valid for these items.'; });
     document.querySelectorAll('input[name="ins"]').forEach((r) => r.addEventListener('change', () => { state.ins = r.value; keepForm(render); }));
-    $('#f').addEventListener('submit', (e) => { e.preventDefault(); send(lines, t); });
+    $('#f').addEventListener('submit', (e) => { e.preventDefault(); send(lines, t, (e.submitter || {}).value === 'paypal'); });
   }
   // Re-render without losing what the customer already typed.
   // Radios have no id, so they're skipped (re-render sets them from state).
   function keepForm(fn) { const keep = {}; document.querySelectorAll('#f input,#f select,#f textarea').forEach((el) => (keep[el.id] = el.type === 'checkbox' ? el.checked : el.value)); fn();
     for (const [id, v] of Object.entries(keep)) { if (!id) continue; const el = $('#' + id); if (el && el.type !== 'radio') el[el.type === 'checkbox' ? 'checked' : 'value'] = v; } }
 
-  async function send(lines, t) {
+  async function send(lines, t, pp) {
     const v = (id) => ($('#' + id) ? $('#' + id).value.trim() : '');
     if (!v('first') || !v('last')) return ($('#err').textContent = 'Please enter your first and last name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email'))) return ($('#err').textContent = 'Please enter a valid email address.');
@@ -156,23 +158,37 @@
     if (state.ins === 'direct' && (!v('insCo') || !v('insId') || !v('insHolder'))) return ($('#err').textContent = 'Please fill in your insurance company, member ID and plan holder, or choose another insurance option.');
     if (state.ins === 'direct' && !$('#insOk').checked) return ($('#err').textContent = 'Please tick the box to let us submit the claim for you.');
     if ($('#street') && (!v('street') || !v('city') || !/^[a-z]\d[a-z][ -]?\d[a-z]\d$/i.test(v('postal')))) return ($('#err').textContent = 'Please enter your address, city and postal code.');
-    const btn = $('#send'); btn.disabled = true; btn.textContent = 'Sending…'; $('#err').textContent = '';
+    const btn = $(pp ? '#sendPP' : '#send'), was = btn.innerHTML, all = document.querySelectorAll('#send, #sendPP'); all.forEach((x) => (x.disabled = true)); btn.textContent = pp ? 'Opening PayPal…' : 'Sending…'; $('#err').textContent = '';
     try {
       const r = await fetch(ORDER_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         items: lines.map((l) => ({ slug: l.slug, brand: l.brand, title: l.title, kind: l.kind, config: l.config, price: l.price, specialOrder: l.specialOrder, rx: l.kind === 'contacts' ? !l.taxable : !!l.rx, lens: l.contacts || undefined })),
-        payNow: state.payNow, code: state.code, ship: t.ship, address: $('#street') ? { street: v('street'), city: v('city'), prov: v('prov'), postal: v('postal') } : undefined,
+        payNow: state.payNow, payWith: pp ? 'paypal' : undefined, code: state.code, ship: t.ship, address: $('#street') ? { street: v('street'), city: v('city'), prov: v('prov'), postal: v('postal') } : undefined,
         config: `Items ${fmt(t.items)}${t.off ? ` (code ${state.code} −${fmt(t.off)})` : ''} · shipping ${fmt(t.ship)} · HST ${fmt(t.tax)}`, total: t.total,
         first: v('first'), last: v('last'), email: v('email'), phone: v('phone'), delivery: state.delivery, rx: v('rx'), notes: v('notes'), website: v('website'), marketing: !!($('#mkt') && $('#mkt').checked),
         insurance: lines.some((l) => l.rx) ? { method: state.ins || 'none', company: v('insCo'), group: v('insGroup'), member: v('insId'), holder: v('insHolder'), relation: v('insRel'), consent: !!($('#insOk') && $('#insOk').checked) } : undefined }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+      if (pp) { if (/^https:\/\/www\.paypal\.com\//.test(j.payUrl || '')) return location.assign(j.payUrl); throw new Error('PayPal did not open.'); }   // the bag stays until PayPal says paid
       bag.clear();
       if (/^https:\/\/[a-z0-9.-]+\.intuit\.com\//.test(j.payUrl || '')) return location.assign(j.payUrl);
       $('#root').innerHTML = `<div class="ok-box" style="max-width:640px;margin-top:30px"><p class="eyebrow" style="margin:0">Request received · ref ${esc(j.ref)}</p><h2>Thank you, ${esc(v('first'))}.</h2><p class="fine" style="font-size:14px">We’ll confirm your order and send a secure payment link to ${esc(v('email'))}. Questions: (905) 881-4123.</p>${lines.some((l) => l.rx) ? `<p class="fine" style="font-size:14px">Ordering prescription lenses? Measure your pupillary distance (PD) with your camera in under a minute, so we can make your lenses right: <a class="btn btn--gold btn--sm" style="margin-top:8px" href="/shop/fit/?ref=${encodeURIComponent(j.ref)}">Measure your fit →</a></p>` : ''}</div>`;
-    } catch (err) { $('#err').textContent = err.message + ' Please call (905) 881-4123.'; btn.disabled = false; btn.textContent = `${state.payNow ? 'Pay by card' : 'Request to buy'} · ${fmt(t.total)}`; }
+    } catch (err) { $('#err').textContent = err.message + ' Please call (905) 881-4123.'; all.forEach((x) => (x.disabled = false)); btn.innerHTML = was; }
   }
   document.querySelectorAll('[data-year]').forEach((e) => (e.textContent = new Date().getFullYear()));
+  // Back from PayPal: take the payment, then say thank you.
+  const back = new URLSearchParams(location.search), gone = () => history.replaceState(null, '', location.pathname);
+  if (back.get('paypal') === 'back' && back.get('token')) {
+    $('#root').innerHTML = '<p class="empty" role="status">Confirming your payment…</p>';
+    try {
+      const r = await fetch(API + '/paypal/back', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: back.get('token') }) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'We could not confirm the payment.');
+      bag.clear(); gone();
+      $('#root').innerHTML = `<div class="ok-box" style="max-width:640px;margin-top:30px"><p class="eyebrow" style="margin:0">Paid · ref ${esc(j.ref)}</p><h2>Thank you, ${esc(j.first)}.</h2><p class="fine" style="font-size:14px">Your PayPal payment is in. Our optician checks your order next. If anything needs to change, we contact you first. Questions: (905) 881-4123.</p></div>`;
+    } catch (e) { gone(); render(); if ($('#err')) $('#err').textContent = `${e.message} Please don't pay twice: call (905) 881-4123 and we'll check it.`; }
+    return;
+  }
   render();
+  if (back.get('paypal') === 'cancel') { gone(); if ($('#err')) $('#err').textContent = 'PayPal was cancelled. Nothing was charged.'; }
 })();
 </script>
 </body>
