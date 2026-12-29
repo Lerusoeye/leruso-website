@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a return — Leruso Eyewear</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0b09'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23c9a46a' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../shop/shop.css">
+<style>
+  body.policies { background: #f7f3ec; }
+  .pol { max-width: 860px; margin: 0 auto; padding: clamp(50px, 7vw, 100px) var(--gutter) 100px; }
+  .pol__kicker { font: 500 10.5px/1 var(--sans); letter-spacing: .42em; text-transform: uppercase; color: var(--gold); margin: 0 0 18px; }
+  .pol h1 { font: 300 clamp(40px, 6vw, 72px)/1 var(--serif); margin: 0 0 16px; }
+  .pol h1 em { color: var(--gold); }
+  .pol__lede { font: 300 19px/1.6 var(--serif); color: #5a5246; margin: 0 0 30px; }
+  .pol { max-width: 680px; }
+  .pol p, .pol label, .pol li { font: 400 15px/1.7 var(--sans); color: #3b352c; }
+  .ret label { display: block; margin: 0 0 14px; } .ret input:not([type=radio]), .ret textarea { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 1px solid rgba(29,26,21,.3); border-radius: 8px; background: #fff; color: #1d1a15; font: 400 16px/1.4 var(--sans); }
+  .ret fieldset { border: 0; padding: 0; margin: 0 0 22px; } .ret legend { font: 400 24px/1.2 var(--serif); margin-bottom: 10px; padding: 0; }
+  .ret .pick { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; background: #fff; border: 1px solid rgba(29,26,21,.2); border-radius: 10px; padding: 14px 16px; margin: 0 0 10px; cursor: pointer; }
+  .ret .pick:has(:checked) { border-color: #a9823d; box-shadow: 0 0 0 1px #a9823d; } .ret .pick:has(:focus-visible) { outline: 2px solid #8c6a2c; outline-offset: 2px; }
+  .ret .pick b { font-weight: 600; } .ret .pick span { grid-column: 2; color: #5a5246; font-size: 14px; line-height: 1.5; } .ret .pick input { margin: 6px 0 0; accent-color: #a9823d; }
+  .ret .err { color: #9b2c1f; min-height: 1.7em; margin: 10px 0 0; } .ret [hidden] { display: none; }
+</style>
+</head>
+<body class="shop-light policies">
+<header class="shop-nav">
+  <a href="/" class="nav__logo" aria-label="Leruso Eyewear home">LERUSO<span>EYEWEAR</span></a>
+  <nav class="shop-nav__links" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/shop/">Shop</a>
+    <a href="/shop/limited/">Limited</a>
+    <a href="/shop/bag/" data-bag>Bag</a>
+  </nav>
+</header>
+
+<main class="pol ret">
+  <p class="pol__kicker">Leruso Boutique · Returns</p>
+  <h1>Start a <em>return.</em></h1>
+  <form id="find">
+    <p>Enter your order number and the email you ordered with.</p>
+    <label>Order number <input name="ref" required maxlength="20" autocomplete="off"></label>
+    <label>Email <input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+    <button class="btn btn--gold">Find my order</button>
+  </form>
+  <form id="ask" hidden>
+    <fieldset id="items"><legend>Which piece?</legend></fieldset>
+    <fieldset id="opts" hidden><legend>What would you like?</legend><div></div></fieldset>
+    <label>Anything we should know? (optional) <textarea name="note" rows="3" maxlength="400"></textarea></label>
+    <button class="btn btn--gold">Send my request</button>
+  </form>
+  <div id="done" hidden tabindex="-1"><h2>We have your request.</h2><p>We will contact you with the next step, usually the same business day. Please keep the piece unworn, with its case, tags and box, and don't send it back before you hear from us.</p></div>
+  <p class="err" id="err" role="alert"></p>
+  <p>Need help? <a href="tel:+19058814123">(905) 881-4123</a></p>
+</main>
+
+<footer class="footer">
+  <div class="footer__mark">LERUSO</div>
+  <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a> · <a href="/policies/#returns">Returns</a></p>
+</footer>
+<script src="../shop/common.js"></script>
+<script>
+document.querySelectorAll('[data-year]').forEach((e) => (e.textContent = new Date().getFullYear()));
+const API = (location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8431' : 'https://book.lerusoeyewear.com') + '/api/return';
+const $ = (s) => document.querySelector(s), { esc, fmt } = Shop;
+const OPT = {
+  exchange: ['Exchange it', 'Pick another model or colour. We settle any price difference with you first.'],
+  credit: ['A special offer for you: store credit + 5% extra', 'Get the full value as store credit, and take an extra 5% off when you use it in our store.'],
+  refund: ['Full refund', 'Your money goes back the way you paid, within 10 business days of us receiving the piece.'],
+  problem: ['It arrived damaged, wrong or incomplete', 'We repair, replace or refund it at no cost to you. Tell us what happened below.'],
+};
+let who, items;
+const call = async (data) => { $('#err').textContent = '';
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null), j = r && await r.json().catch(() => null);
+  if (r && r.ok && j) return j;
+  $('#err').textContent = (j && j.error) || 'Something went wrong. Please call us at (905) 881-4123.'; };
+const busy = async (form, fn) => { const b = form.querySelector('button'); b.disabled = true; try { await fn(); } finally { b.disabled = false; } };
+const radio = (name, v, t, d, off) => `<label class="pick"><input type="radio" name="${name}" value="${v}" required${off ? ' disabled' : ''}><b>${esc(t)}</b><span>${esc(d)}</span></label>`;
+$('#find').addEventListener('submit', (e) => { e.preventDefault(); busy(e.target, async () => {
+  who = { ref: e.target.ref.value.trim(), email: e.target.email.value.trim() };
+  const j = await call(who); if (!j) return;
+  items = j.items; $('#find').hidden = true; $('#ask').hidden = false;
+  $('#items').insertAdjacentHTML('beforeend', items.map((i, n) => radio('item', n, i.title, i.asked ? 'We already have your request for this piece.' : `${fmt(i.price)} · ${i.note}`, i.asked)).join(''));
+  const f = $('#items input:not([disabled])'); if (f) { f.focus(); if (items.length === 1) f.click(); }
+}); });
+$('#items').addEventListener('change', (e) => { $('#opts').hidden = false; $('#opts div').innerHTML = [...items[e.target.value].choices, 'problem'].map((c) => radio('choice', c, ...OPT[c])).join(''); });
+$('#ask').addEventListener('submit', (e) => { e.preventDefault(); busy(e.target, async () => {
+  const f = new FormData(e.target), j = await call({ ...who, item: Number(f.get('item')), choice: f.get('choice'), note: f.get('note') });
+  if (j) { $('#ask').hidden = true; $('#done').hidden = false; $('#done').focus(); }
+}); });
+</script>
+</body>
+</html>
