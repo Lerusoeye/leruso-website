@@ -1,7 +1,7 @@
 /* Trust blocks for the shop pages. Quotes are the same Google excerpts as the home page. */
 window.Trust = (() => {
   const TEL = '<a href="tel:+19058814123">(905) 881-4123</a>';
-  const STARS = '<a class="trust__stars" href="https://www.google.com/maps/search/?api=1&query=Leruso+Eyewear+Thornhill" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> 5.0 · 89 Google reviews</a>';
+  const STARS = '<a class="trust__stars" href="https://www.google.com/maps/search/?api=1&query=Leruso+Eyewear+Thornhill" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> 5.0 · 92 Google reviews</a>';
   // Returns: free only for a frame we have in store, without prescription lenses. Same limits as /policies/.
   const returnLine = ({ kind, rx, inStore, final }) => (kind === 'contacts' ? '' : final ? '<a href="/policies/">See the return rules</a> for this piece' : rx ? 'Lenses not right? If we made the error, we remake them free'
     : inStore ? 'Free returns within 14 days, unworn' : 'Exchange or store credit within 14 days, unworn');

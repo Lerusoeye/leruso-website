@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css?v=1228d">
+<link rel="stylesheet" href="shop.css?v=1228e">
 <link rel="stylesheet" href="collection.css">
 </head>
 <body class="shop-light collection">
@@ -83,17 +83,18 @@
 </footer>
 
 <script src="common.js?v=1228c"></script>
-<script src="trust.js?v=1228"></script>
+<script src="trust.js?v=1228e"></script>
 <script>document.querySelector(".c-hero__sub").insertAdjacentHTML("afterend", `<p class="trust trust--hero">${Trust.STARS}<span>Need an eye exam? <a href="https://book.lerusoeyewear.com" target="_blank" rel="noopener">Book online</a> or <a href="/">visit the boutique</a></span></p>`);</script>
 <script>
 (async () => {
   const { esc, priceHTML, promosReady } = Shop;
   const $ = (s) => document.querySelector(s);
-  let all = [], tryable = {}, GENDER = {};
+  let all = [], tryable = {}, GENDER = {}, MODELS = {};
   fetch('tryon.json', { cache: 'no-cache' }).then((r) => r.json()).then((t) => { tryable = t; document.querySelectorAll('.c-card').length && render(); }).catch(() => {});
   try {
     const [cat, legacy] = await Promise.all([fetch('catalog.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('products.json', { cache: 'no-cache' }).then((r) => r.json()), promosReady]);
     GENDER = await fetch('gender.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({}));
+    MODELS = await fetch('models.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({}));
     const have = new Set(cat.map((x) => x.brand));
     const LEGACY_OK = ['Tom Ford', 'Chopard', 'Fred', 'Vintage', 'Jacques Marie Mage', 'Zilli', 'Silhouette', 'ic! berlin', 'T Henri', 'Akoni', 'Dita'];
     const extra = legacy.filter((p) => p.kind !== 'contacts' && LEGACY_OK.includes(p.brand) && !have.has(p.brand)).map((p) => ({ ...p, img: p.images[0], img2: p.images[1], legacy: true }));
@@ -133,7 +134,7 @@
     return `<a class="c-card" href="${href}">
       <div class="c-card__img">${note}
         <img src="../${esc(p.img)}" alt="${esc(p.brand + ' ' + p.title)}" loading="lazy" width="600" height="450">
-        ${p.img2 ? `<img class="c-card__alt" src="../${esc(p.img2)}" alt="" loading="lazy" width="600" height="450">` : ''}
+        ${MODELS[p.slug] ? `<img class="c-card__alt c-card__model" src="../assets/models/${esc(p.slug)}-card.webp" alt="" loading="lazy" width="900" height="600">` : p.img2 ? `<img class="c-card__alt" src="../${esc(p.img2)}" alt="" loading="lazy" width="600" height="450">` : ''}
         ${tryable[p.slug] ? `<span class="c-try" data-try="${esc(p.slug)}" role="link" tabindex="0"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M9 15c1.6 1.4 4.4 1.4 6 0"/></svg> Try on</span>` : ''}
         <span class="c-cmp" data-cmp="${esc(p.slug)}" role="button" tabindex="0" aria-pressed="${Shop.compare.has(p.slug)}">${Shop.compare.has(p.slug) ? '✓ Comparing' : '+ Compare'}</span></div>
       <div class="c-card__body"><p class="c-card__brand">${esc(p.brand)}</p><h3 class="c-card__title">${esc(p.title)}</h3>
@@ -153,6 +154,9 @@
     $('#more').hidden = list.length <= shown;
     $('#more').textContent = `Show ${Math.min(page, list.length - shown)} more`;
   }
+  // Phones have no mouse: the model appears on the card that sits in the middle of the screen.
+  if (matchMedia('(hover: none)').matches) { const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-seen', e.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
+    new MutationObserver(() => document.querySelectorAll('.c-card:has(.c-card__model)').forEach((c) => io.observe(c))).observe($('#grid'), { childList: true }); }
   const setWho = (w) => { who = w; document.querySelectorAll('[data-for]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.for === who)); };
   document.querySelectorAll('[data-for]').forEach((x) => x.addEventListener('click', () => { setWho(x.dataset.for); keepURL(); shown = page; render(); }));
   setWho(who);

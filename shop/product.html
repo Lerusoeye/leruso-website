@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css?v=1228c">
+<link rel="stylesheet" href="shop.css?v=1228e">
 <link rel="stylesheet" href="limited/limited.css">
 </head>
 <body class="shop-light">
@@ -41,7 +41,7 @@
 </footer>
 
 <script src="common.js?v=1228c"></script>
-<script src="trust.js?v=1228"></script>
+<script src="trust.js?v=1228e"></script>
 <script>
 (async () => {
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
@@ -49,12 +49,13 @@
   const $ = (s, r = document) => r.querySelector(s);
   const KIND = { glasses: 'Eyeglasses', sunglasses: 'Sunglasses', contacts: 'Contact lenses' };
   const qs = new URLSearchParams(location.search), slug = qs.get('p'), brand = qs.get('b');
-  let p, L, SURFACED = [];
+  let p, L, SURFACED = [], MODELS = {};
   try {
     L = await fetch('lenses.json', { cache: 'no-cache' }).then((r) => r.json());
     if (brand) p = (await brandItems(brand))[slug];
     else p = (await fetch('products.json', { cache: 'no-cache' }).then((r) => r.json())).find((x) => x.slug === slug);
     SURFACED = (await fetch('surfaced.json', { cache: 'no-cache' }).then((r) => r.json())).slugs;
+    MODELS = await fetch('models.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({}));
     await promosReady;
   } catch { $('#root').innerHTML = '<p class="empty">This page could not load. Please call (905) 881-4123.</p>'; return; }
   if (!p) { $('#root').innerHTML = '<p class="empty">We couldn’t find that piece. <a href="/shop/">Back to the shop →</a></p>'; return; }
@@ -70,7 +71,8 @@
   $('#crumbKind').textContent = lux ? 'Limited Edition' : KIND[p.kind]; $('#crumbKind').href = lux ? '/shop/limited/' : '/shop/#' + p.kind;
 
   // Normalise portal items and the older boutique/contacts items to one shape.
-  const imgs = (p.images || []).map((i) => '../' + i);
+  // Checked model pictures come right after the first product photo (made with AI: labelled under the gallery).
+  const models = (MODELS[p.slug] || []).map((i) => '../' + i), imgs = (p.images || []).map((i) => '../' + i); imgs.splice(1, 0, ...models);
   const vids = p.videos || [];
   const cols = p.colours || [];
   const legacySize = p.size && p.size.lens_width ? `${p.size.lens_width}□${p.size.bridge_width || '–'}-${p.size.temple_length || '–'}` : '';
@@ -105,7 +107,7 @@
     <section class="gallery">
       <div class="gallery__main"><img id="mainImg" src="${esc(imgs[0])}" alt="${esc(p.brand + ' ' + p.title)}" title="Tap to enlarge"><video id="mainVid" muted loop playsinline hidden></video>
         <span class="zoom-hint" aria-hidden="true">⤢</span><div class="g-views"><button class="g3d" id="g3d" type="button" hidden><b>3D</b> Turn it around</button><button class="g3d" id="g360" type="button" hidden><b>360°</b> Turn it around</button></div><a class="g-try" id="gTry" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M9 15c1.6 1.4 4.4 1.4 6 0"/></svg> Try on</a></div>
-      ${imgs.length + vids.length > 1 ? `<div class="thumbs">${imgs.map((im, i) => `<button data-i="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"><img src="${esc(im.replace('.webp', '-t.webp'))}" alt="" loading="lazy" onerror="this.src='${esc(im)}'"></button>`).join('')}${vids.map((v, i) => `<button class="thumb--vid" data-v="${i}" aria-label="Video ${i + 1}" aria-current="false"><img src="../${esc(v.poster)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      ${imgs.length + vids.length > 1 ? `<div class="thumbs">${imgs.map((im, i) => `<button data-i="${i}" aria-label="Photo ${i + 1}" aria-current="${i === 0}"><img src="${esc(im.includes('/models/') ? im : im.replace('.webp', '-t.webp'))}" alt="" loading="lazy" onerror="this.src='${esc(im)}'"></button>`).join('')}${vids.map((v, i) => `<button class="thumb--vid" data-v="${i}" aria-label="Video ${i + 1}" aria-current="false"><img src="../${esc(v.poster)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </section>
     <section class="info">
       <p class="eyebrow" style="margin:0">${esc(p.brand)}${lux && p.limited ? ' · Limited Edition' : ''}</p>
@@ -129,7 +131,7 @@
     </section></div>`;
 
   // Gallery: photos and short videos. Videos play silently on loop in the main frame.
-  const showPhoto = (src) => { close3d(); closeSpin(); const v = $('#mainVid'); v.pause(); v.hidden = true; $('#mainImg').hidden = false; $('#mainImg').src = src; };
+  const showPhoto = (src) => { close3d(); closeSpin(); const v = $('#mainVid'); v.pause(); v.hidden = true; $('#mainImg').hidden = false; $('#mainImg').src = src; const m = src.includes('/models/'); document.querySelector('.gallery__main').classList.toggle('is-model', m); };
   // 3D: the maison's own model (Kering publishes one per colour), shown in the gallery and turned with a finger or mouse
   const sfFor = () => (cols[state.colour] && cols[state.colour].sf) || p.sf || '';
   function update3d() { const b = $('#g3d'); if (b) b.hidden = !sfFor(); const s = $('#g360'); if (s) s.hidden = !!sfFor() || spinFor().length < 6; }
