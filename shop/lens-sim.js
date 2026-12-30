@@ -5,20 +5,18 @@ const LensSim = (() => {
   const ui = { place: 'out', feat: 'glare', trans: null, tint: null, coat: null, base: 'ar', x: 50 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   const rng = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;   // same drawing on every visit
-  const IMG = { in: '/assets/img/boutique.jpg', out: '/assets/img/storefront.jpg', car: '/assets/img/storefront.jpg' };
+  const IMG = { in: '/assets/img/boutique.jpg', out: '/assets/img/storefront.jpg', car: '/assets/img/drive.jpg' };   // drive.jpg: Nathalia Segato, Unsplash License (unsplash.com/photos/B5ns1GMjvCI)
 
-  /* ---------- Transitions ----------
-     The "car" view is ready but not offered yet: it needs a real road photo in IMG.car, then add ['car', 'Driving'] to the place buttons. */
+  /* ---------- Transitions ---------- */
   const LINE = {   // in / out / car = how much tint the wearer sees (0 to 1)
-    gens: { in: .03, out: .66, car: .03, t: { in: 'Clear indoors.', out: 'Dark in the sun, so you squint less. It stays clear in the car.', car: 'Stays clear in the car: the windshield blocks the UV light it needs.' } },
-    xtr: { in: .14, out: .74, car: .44, t: { in: 'A light tint stays indoors.', out: 'Extra dark in strong sun, and it darkens in the car too.', car: 'Darkens in the car too.' } },
-    xpol: { in: .12, out: .76, car: .48, pol: 1, t: { in: 'A light tint stays indoors.', out: 'Extra dark, and polarized: cuts glare from roads, snow and water. It darkens in the car too.', car: 'Darkens in the car too.' } },
+    gens: { in: .03, out: .66, car: .03, t: { in: 'Clear indoors.', out: 'Dark in the sun, so you squint less.', car: 'Looks like a clear lens in the car: the windshield blocks the UV light it needs. For driving, look at XTRActive.' } },
+    xtr: { in: .14, out: .74, car: .44, t: { in: 'A light tint stays indoors.', out: 'Extra dark in strong sun.', car: 'Darkens in the car too.' } },
+    xpol: { in: .12, out: .76, car: .48, pol: 1, t: { in: 'A light tint stays indoors.', out: 'Extra dark, and polarized: cuts glare from roads, snow and water.', car: 'Darkens in the car too.' } },
     touch: { in: .24, out: .66, car: .24, t: { in: 'A soft colour stays indoors. That is the look.', out: 'Dark in the sun.', car: 'Keeps its soft colour in the car, but does not go dark.' } },
     mirror: { in: .14, out: .74, car: .44, t: { in: 'A light tint stays indoors.', out: 'Extra dark, with a mirror finish others see from outside.', car: 'Darkens in the car too.' } },
   };
   const lineOf = (id, ch) => id === 'transtouch' ? 'touch' : id === 'transxpol' ? 'xpol' : id === 'transmirror' ? 'mirror' : /^xtractive/i.test(ch) ? 'xtr' : 'gens';
   const NAME = { gens: 'GEN S', xtr: 'XTRActive', xpol: 'XTRActive Polarized', touch: 'Color Touch', mirror: 'Style Mirrors' };
-  const DASH = `<svg class="sim__dash" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V300H0Z M34 26 Q200 6 366 26 L392 214 Q200 194 8 214Z" fill="#14110d" fill-rule="evenodd"/><rect x="172" y="20" width="56" height="17" rx="6" fill="#14110d"/><path d="M58 300a74 74 0 0 1 148 0" fill="none" stroke="#2b261f" stroke-width="13"/></svg>`;
   const pal = (light) => light.flatMap((o) => o.list.map((ch) => ({ id: o.id, ch, line: lineOf(o.id, ch), price: o.price })));
   function trans(light, pick, choice, fmt) {
     const all = pal(light); if (!all.length) return '';
@@ -34,13 +32,12 @@ const LensSim = (() => {
     const d = LINE[m.line], k = d[ui.place], grad = / gradient$/i.test(m.cur.ch), hex = (tintCSS(m.cur.ch.replace(/ · Gradient$/, ' · Washed')) || '#212624');
     const veil = (a) => `color-mix(in srgb, ${hex} ${Math.round(a * 100)}%, white)`;
     const bg = grad ? `linear-gradient(180deg, ${veil(Math.min(.9, k * 1.35))}, ${veil(ui.place === 'out' ? k * .8 : k * .15)})` : veil(k);
-    const sun = ui.place === 'in' ? '' : ' sim--sun';
+    const sun = ui.place === 'in' ? '' : ' sim--sun', stays = ui.place === 'car' && k < .3;   // GEN S and Color Touch do not darken in the car: same glare as a clear lens
     return `<p class="eyebrow sim__t">See the difference</p>
-      <div class="choice-row">${[['in', 'Indoors'], ['out', 'In the sun']].map(([id, n]) => `<button class="tab" data-sim="place" data-v="${id}" aria-pressed="${ui.place === id}">${n}</button>`).join('')}</div>
+      <div class="choice-row">${[['in', 'Indoors'], ['out', 'In the sun'], ['car', 'Driving']].map(([id, n]) => `<button class="tab" data-sim="place" data-v="${id}" aria-pressed="${ui.place === id}">${n}</button>`).join('')}</div>
       <div class="pd__stage sim__stage" style="--x:${ui.x}%" data-place="${ui.place}">
-        <div class="pd__side${d.pol && k > .3 ? ' sim--pol' : ''}"><img src="${IMG[ui.place]}" alt=""><i class="sim__tint" style="background:${bg}"></i></div>
+        <div class="pd__side${stays ? sun : d.pol && k > .3 ? ' sim--pol' : ''}"><img src="${IMG[ui.place]}" alt="">${stays ? '<i class="sim__bloom"></i>' : ''}<i class="sim__tint" style="background:${bg}"></i></div>
         <div class="pd__side pd__r${sun}"><img src="${IMG[ui.place]}" alt=""><i class="sim__bloom"></i></div>
-        ${ui.place === 'car' ? DASH : ''}
         <span class="sim__tag">Transitions ${NAME[m.line]}</span><span class="sim__tag sim__tag--r">Clear lens</span>
         <span class="pd__handle" aria-hidden="true">⟷</span><input type="range" min="0" max="100" value="${ui.x}" aria-label="Drag to compare Transitions with a clear lens"></div>
       <p class="sim__say" role="status"><b>${NAME[m.line]}:</b> ${d.t[ui.place]}</p>

@@ -325,7 +325,6 @@ button.btn--ghost { background: transparent; }
 .sim--sun img { filter: brightness(1.28) contrast(.86); }
 .sim--sun .sim__bloom { background: radial-gradient(circle at 74% 6%, rgba(255, 250, 225, .95), rgba(255, 246, 214, .38) 32%, rgba(255, 246, 214, .1) 70%); }
 .sim--pol img { filter: contrast(1.14) saturate(1.2); }
-.sim__dash { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sim__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
 .sim__stage canvas.is-on { opacity: 1; }
 .sim__stage { background: #cfcac2; }
