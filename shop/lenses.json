@@ -209,25 +209,25 @@
     {
      "id": "easy",
      "name": "Crizal Easy Pro",
-     "desc": "Anti-reflective, repels smudges and water",
+     "desc": "The easiest Crizal to clean. Repels water, dust and smudges",
      "price": 120
     },
     {
      "id": "rock",
      "name": "Crizal Rock",
-     "desc": "Our most scratch-resistant Crizal",
+     "desc": "Essilor’s best mix of scratch and smudge resistance",
      "price": 120
     },
     {
      "id": "prevencia",
      "name": "Crizal Prevencia",
-     "desc": "Crizal plus blue-violet light filtering",
+     "desc": "Filters 20% of blue-violet light. Soft purple reflection, slight warm tone",
      "price": 150
     },
     {
      "id": "sapphire",
      "name": "Crizal Natural Look",
-     "desc": "Clearest view, fewest reflections from every angle",
+     "desc": "The most natural look: faint reflections with almost no colour",
      "price": 150
     }
    ],

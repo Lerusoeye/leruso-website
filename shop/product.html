@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="shop.css?v=1228f">
+<link rel="stylesheet" href="shop.css?v=1230g">
 <link rel="stylesheet" href="limited/limited.css">
 </head>
 <body class="shop-light">
@@ -42,6 +42,7 @@
 
 <script src="common.js?v=1228c"></script>
 <script src="trust.js?v=1228e"></script>
+<script src="lens-sim.js?v=1230g"></script>
 <script>
 (async () => {
   const ORDER_API = 'https://book.lerusoeyewear.com/api/order';
@@ -409,7 +410,7 @@
     c.innerHTML = `<div class="panel"><h2>Lenses</h2><div class="opts">
         <button class="opt" data-on="0" aria-pressed="${!state.lensOn}"><b>Frame only<span>Included</span></b><small>${p.kind === 'sunglasses' ? 'With the original sun lenses' : 'With display lenses'}</small></button>
         <button class="opt" data-on="1" aria-pressed="${state.lensOn}"><b>Add prescription lenses</b><small>Made and fitted by a licensed optician</small></button></div>
-      ${state.lensOn ? steps.map((s) => `<div><p class="eyebrow" style="margin:6px 0 10px">${esc(s.title)}</p><div class="opts">${optsOf(s).map((o) => `<button class="opt" data-s="${s.id}" data-o="${o.id}" aria-pressed="${state.pick[s.id] === o.id}"><b>${esc(o.name)}<span>${o.price ? (o.from ? 'from ' : '+') + (o.was ? `<s class="was">${fmt(o.was)}</s> ` : '') + fmt(o.price) : 'Included'}</span></b><small>${esc(o.desc)}</small></button>`).join('')}</div>
+      ${state.lensOn ? steps.map((s) => `<div><p class="eyebrow" style="margin:6px 0 10px">${esc(s.title)}</p>${s.id === 'light' || s.id === 'coat' ? `<div class="sim" data-simbox="${s.id}"></div>` : ''}<div class="opts">${optsOf(s).map((o) => `<button class="opt" data-s="${s.id}" data-o="${o.id}" aria-pressed="${state.pick[s.id] === o.id}"><b>${esc(o.name)}<span>${o.price ? (o.from ? 'from ' : '+') + (o.was ? `<s class="was">${fmt(o.was)}</s> ` : '') + fmt(o.price) : 'Included'}</span></b><small>${esc(o.desc)}</small></button>`).join('')}</div>
         ${s.id === 'light' && /^trans/.test(state.pick.light || '') ? `<p class="fine" style="margin:8px 0 0"><a href="/shop/try-on/?mode=transitions&line=${({ transtouch: 'touch', transxpol: 'xpol' })[state.pick.light] || 'gens'}${p.slug ? '&p=' + encodeURIComponent(p.slug) : ''}" style="color:var(--gold-2)">See Transitions darken on your face →</a></p>` : ''}
         ${s.id === 'index' ? '<div id="thick" class="thick"></div>' : ''}
         ${s.id === 'coat' ? (() => { const cz = optsOf(s).find((o) => o.id === 'easy' || o.id === 'crizalsun'); return cz && !/^(easy|rock|prevencia|sapphire|crizalsun)$/.test(state.pick.coat || '') ? `<div class="thick__tip" style="margin-top:8px"><b>Our suggestion: ${esc(cz.name)}</b><small>Fewer reflections, smoother and easier to clean, and your lenses look nicer on you (people see your eyes, not glare).</small><button class="tab" data-s="coat" data-o="${cz.id}">Choose it · +${fmt(cz.price)}</button></div>` : ''; })() : ''}
@@ -420,7 +421,7 @@
     c.querySelectorAll('[data-on]').forEach((b) => b.addEventListener('click', () => { state.lensOn = b.dataset.on === '1'; if (state.lensOn) settle(); renderConfig(); renderBuy(); }));
     c.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.s === 'index') state.indexTouched = true; delete state.choices[b.dataset.s]; state.pick[b.dataset.s] = b.dataset.o; settle(); renderConfig(); renderBuy(); }));
     c.querySelectorAll('[data-ch]').forEach((b) => b.addEventListener('click', () => { state.choices[b.dataset.st] = b.dataset.ch; renderConfig(); renderBuy(); }));
-    if (state.lensOn) { renderRx(c); renderThick(); wireProgDemo(); }   // order: add lenses → prescription → SV/progressive → lens choices
+    if (state.lensOn) { renderRx(c); renderThick(); wireProgDemo(); c.querySelectorAll('[data-simbox]').forEach(renderSim); }   // order: add lenses → prescription → SV/progressive → lens choices
   }
 
   /* ---------- Thinner lenses: how thick the lens gets at the customer's power, and our suggestion ----------
@@ -536,6 +537,16 @@
     st.querySelector('input').addEventListener('input', (e) => st.style.setProperty('--x', e.target.value + '%'));
     $('#pdLeft').addEventListener('change', (e) => { $('#pdL').innerHTML = sceneSVG(e.target.value); $('#pdFeat').outerHTML = progFeatures(e.target.value); });
     $('#pdZone').addEventListener('change', (e) => st.classList.toggle('pd--nolines', !e.target.checked));
+  }
+
+  /* ---------- Transitions + Crizal: see the difference before choosing (lens-sim.js) ---------- */
+  function renderSim(box) {
+    const s = stepsFor().find((x) => x.id === box.dataset.simbox), pick = state.pick[s.id];
+    box.innerHTML = s.id === 'light'
+      ? LensSim.transHTML(LensSim.trans(optsOf(s).filter((o) => /^trans/.test(o.id)).map((o) => ({ id: o.id, price: o.price, list: choicesOf(s, o) })).filter((o) => o.list.length), pick, state.choices.light, fmt), tintCSS)
+      : LensSim.crizalHTML(optsOf(s), pick, fmt);
+    box.hidden = !box.innerHTML;
+    LensSim.wire(box, () => renderSim(box), (step, id, ch) => { state.pick[step] = id; if (ch) state.choices[step] = ch; else delete state.choices[step]; settle(); renderConfig(); renderBuy(); });
   }
 
   /* ---------- Prescription: type it in, send it later, on file, or book an exam ---------- */
