@@ -138,7 +138,7 @@
         ${tryable[p.slug] ? `<span class="c-try" data-try="${esc(p.slug)}" role="link" tabindex="0"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M9 15c1.6 1.4 4.4 1.4 6 0"/></svg> Try on</span>` : ''}
         <span class="c-cmp" data-cmp="${esc(p.slug)}" role="button" tabindex="0" aria-pressed="${Shop.compare.has(p.slug)}">${Shop.compare.has(p.slug) ? '✓ Comparing' : '+ Compare'}</span></div>
       <div class="c-card__body"><p class="c-card__brand">${esc(p.brand)}</p><h3 class="c-card__title">${esc(p.title)}</h3>
-        <p class="c-card__price">${priceHTML(p)}${p.n > 1 ? `<span>${p.n} colours</span>` : ''}</p></div></a>`;
+        <p class="c-card__price">${p.price ? (p.from ? 'From ' : '') + priceHTML(p) : 'Price on enquiry'}${p.n > 1 ? `<span>${p.n} colours</span>` : ''}</p></div></a>`;
   };
   function render() {
     const q = $('#q').value.trim().toLowerCase(), s = $('#sort').value, st = $('#instock').checked;

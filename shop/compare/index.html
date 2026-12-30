@@ -56,7 +56,7 @@
       const href = `/shop/product.html?p=${encodeURIComponent(p.slug)}${p.b ? '&b=' + encodeURIComponent(p.b) : ''}`;
       return `<div class="cmp-col"><a href="${href}"><img src="/${esc((p.images || [])[0] || p.img)}" alt="${esc(p.brand + ' ' + p.title)}"></a>
         <p class="eyebrow" style="margin:0">${esc(p.brand)}</p><h3 style="margin:0;font:500 13px/1.35 var(--sans);letter-spacing:.12em;text-transform:uppercase">${esc(p.title)}</h3>
-        <p style="margin:0">${p.price ? priceHTML(p) : 'Price on enquiry'}</p>
+        <p style="margin:0">${p.price ? ((p.colours || []).some((c) => c.price > p.price) ? 'From ' : '') + priceHTML(p) : 'Price on enquiry'}</p>
         <dl>${rows.map(([k, f]) => `<dt>${k}</dt><dd>${esc(f(p) || '–')}</dd>`).join('')}</dl>
         <a class="btn btn--gold btn--sm" href="${href}">View & choose lenses</a>
         <button class="btn btn--ghost btn--sm" type="button" data-rm="${esc(p.slug)}">Remove</button></div>`; }).join('')}</div>
