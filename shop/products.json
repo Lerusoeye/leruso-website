@@ -18858,6 +18858,82 @@
   "rebateProgram": "ACUVUE rebate (AcuvueCanadaRebates.ca)"
  },
  {
+  "slug": "acuvue-oasys-max-1-day-multifocal-for-astigmatism",
+  "kind": "contacts",
+  "brand": "Acuvue",
+  "title": "ACUVUE\u00ae OASYS MAX 1-DAY MULTIFOCAL for ASTIGMATISM",
+  "subtitle": "A daily lens for people who have astigmatism and also need help seeing up close. It is made to give clear vision near, far and in between, and to stay stable when you blink and move. Comes in boxes of 30.",
+  "price": 79.99,
+  "variants": [
+   {
+    "option": "30 Pack",
+    "price": 79.99
+   }
+  ],
+  "note": "",
+  "images": [
+   "assets/shop/acuvue-oasys-max-1-day-multifocal-for-astigmatism.webp"
+  ],
+  "specs": [
+   [
+    "Recommended",
+    "Daily Disposable"
+   ],
+   [
+    "Wearing schedule",
+    "Daily Wear"
+   ],
+   [
+    "Lens material",
+    "senofilcon A"
+   ],
+   [
+    "Water content",
+    "38%"
+   ],
+   [
+    "Base curve",
+    "8.5 mm"
+   ],
+   [
+    "Diameter",
+    "14.3 mm"
+   ],
+   [
+    "Power range",
+    "-9.00 to +6.00 (0.25 steps)"
+   ],
+   [
+    "Cylinder",
+    "-1.00 (for astigmatism up to 1.75)"
+   ],
+   [
+    "Axis",
+    "10\u00b0, 20\u00b0, 70\u00b0, 80\u00b0, 90\u00b0, 100\u00b0, 110\u00b0, 160\u00b0, 170\u00b0, 180\u00b0"
+   ],
+   [
+    "Add",
+    "Low +0.75 to +1.25 \u00b7 Mid +1.50 to +1.75 \u00b7 High +2.00 to +2.50"
+   ],
+   [
+    "Visibility tint",
+    "Yes"
+   ],
+   [
+    "Orientation mark",
+    "Vertical"
+   ]
+  ],
+  "about": "Technology: TearStable\u2122 Technology, OptiBlue\u2122 Light Filter, PUPIL OPTIMIZED DESIGN, BLINK STABILIZED\u00ae Design. Dk/t (edge corrected, -3.00D): 129 x 10\u207b\u2079. UV blocking: 100% of UVB and 99.9% of UVA. Centre thickness at -3.00D: 0.080 mm",
+  "size": {},
+  "shape": "",
+  "material": "",
+  "gender": "",
+  "colour": "",
+  "rx": false,
+  "replacement": "daily"
+ },
+ {
   "slug": "precision1-toric",
   "kind": "contacts",
   "brand": "Alcon",
