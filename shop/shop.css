@@ -351,6 +351,8 @@ button.btn--ghost { background: transparent; }
 .sim__stage canvas.sim__bead { animation: simSlide 3.6s cubic-bezier(.5, 0, .9, .6) infinite; }
 .sim__stage canvas.sim__bead + .sim__bead { animation-delay: -1.8s; }
 @keyframes simSlide { 0% { transform: translateY(-12%); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(70%); opacity: 0; } }
+.sim__stage canvas.sim__drift { mix-blend-mode: screen; animation: simDrift 5s ease-in-out infinite alternate; }
+@keyframes simDrift { from { transform: translate(-1.6%, .5%); } to { transform: translate(1.6%, -.5%); } }
 @property --x { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
 .sim--sweep { animation: simSweep 1.1s cubic-bezier(.3, .7, .2, 1); }
 @keyframes simSweep { from { --x: 96%; } }
@@ -362,4 +364,4 @@ button.btn--ghost { background: transparent; }
 .sim__col[aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sim__pick { justify-self: start; }
 .sim__pick[disabled] { opacity: .75; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .sim__violet, .sim__rays circle { display: none; } .sim__tint, .sim__stage canvas.sim__bead, .sim__ghost, .sim__flare, .sim--sweep { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sim__violet, .sim__rays circle { display: none; } .sim__tint, .sim__stage canvas.sim__bead, .sim__stage canvas.sim__drift, .sim__ghost, .sim__flare, .sim--sweep { animation: none; } }

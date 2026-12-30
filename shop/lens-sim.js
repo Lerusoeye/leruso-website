@@ -5,7 +5,8 @@ const LensSim = (() => {
   const ui = { place: 'out', feat: 'glare', trans: null, tint: null, coat: null, base: 'ar', x: 50 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   const rng = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;   // same drawing on every visit
-  const IMG = { in: '/assets/img/boutique.jpg', out: '/assets/img/storefront.jpg', car: '/assets/img/drive.jpg' };   // drive.jpg: Nathalia Segato, Unsplash License (unsplash.com/photos/B5ns1GMjvCI)
+  const IMG = { in: '/assets/img/boutique.jpg', out: '/assets/img/storefront.jpg', car: '/assets/img/drive.jpg', night: '/assets/img/drive-night.jpg' };
+  // drive.jpg: Nathalia Segato (unsplash.com/photos/B5ns1GMjvCI) · drive-night.jpg: Samuele Errico Piccarini (unsplash.com/photos/qAc3UNF8Hm4), darkened. Both Unsplash License.
 
   /* ---------- Transitions ---------- */
   const LINE = {   // in / out / car = how much tint the wearer sees (0 to 1)
@@ -53,16 +54,16 @@ const LensSim = (() => {
   const DROP = ['Repels', 'Water beads up and slides off.'], DUST = ['Repels', 'Repels dust, so your lens stays clear for longer.'];
   const EVERYDAY = ['Everyday', 'Handles everyday scratches, like wiping with the wrong cloth.'], NOBLUE = ['No filter', 'This coating has no blue-violet filter. In the Crizal range, that is Prevencia.'];
   const CZ = {
-    sapphire: { best: 'the most natural look', g: ['grey', .025], scratch: 5, f: { glare: ['Least visible', 'The reflection is faint and has almost no colour, from every angle. People see your eyes, not your lenses.', 1], blue: NOBLUE,
+    sapphire: { best: 'the most natural look', g: ['grey', .025], scratch: 5, night: [.07, '225,232,240'], f: { night: ['', 'Headlights leave the faintest reflections in your lens, with almost no colour.'], glare: ['Least visible', 'The reflection is faint and has almost no colour, from every angle. People see your eyes, not your lenses.', 1], blue: NOBLUE,
       scratch: ['High', 'Four protective oxides chosen to resist scratches, dust and heat.', 1], smudge: ['Resists', 'Resists smudges, dirt and water.'], water: DROP, dust: DUST } },
-    rock: { best: 'busy days and rough handling', g: ['green', .075], scratch: 5, f: { glare: ['Reduced', 'Cuts distracting reflections. A light touch of colour can still show.'], blue: NOBLUE,
+    rock: { best: 'busy days and rough handling', g: ['green', .075], scratch: 5, night: [.15, '150,255,190'], f: { night: ['', 'Far fewer second lights in your lens from headlights and street lamps.'], glare: ['Reduced', 'Cuts distracting reflections. A light touch of colour can still show.'], blue: NOBLUE,
       scratch: ['High', 'Made for scratches: 3× more resistant than earlier Crizal coatings.', 1], smudge: ['High', 'Essilor’s best mix of scratch and smudge resistance.', 1], water: DROP, dust: DUST } },
-    prevencia: { best: 'filtering blue-violet light', g: ['purple', .13], warm: 1, scratch: 16, f: { glare: ['Reduced, purple', 'Cuts distracting reflections. What is left looks purple, because blue-violet light is reflected away.'],
+    prevencia: { best: 'filtering blue-violet light', g: ['purple', .13], warm: 1, scratch: 16, night: [.17, '170,120,255'], f: { night: ['', 'Far fewer second lights in your lens. The faint ones that stay look purple.'], glare: ['Reduced, purple', 'Cuts distracting reflections. What is left looks purple, because blue-violet light is reflected away.'],
       blue: ['Filters 20%', 'Filters 20% of blue-violet light. That gives it a purple reflection and a slight warm tone.', 1], scratch: EVERYDAY, smudge: ['Resists', 'Resists smudges, so it is easier to clean.'], water: DROP, dust: DUST } },
-    easy: { best: 'easy cleaning', g: ['green', .075], scratch: 16, clean: 1, f: { glare: ['Reduced', 'Cuts distracting reflections from lights. A light touch of colour can still show.'], blue: NOBLUE,
+    easy: { best: 'easy cleaning', g: ['green', .075], scratch: 16, clean: 1, night: [.15, '150,255,190'], f: { night: ['', 'Cuts distracting reflections from lights, so there are far fewer second lights in your lens.'], glare: ['Reduced', 'Cuts distracting reflections from lights. A light touch of colour can still show.'], blue: NOBLUE,
       scratch: EVERYDAY, smudge: ['Easiest to clean', 'The easiest Crizal to clean.', 1], water: DROP, dust: DUST } },
   };
-  const FEAT = { glare: 'Reflections', blue: 'Blue light', scratch: 'Scratches', smudge: 'Smudges', water: 'Water', dust: 'Dust' };
+  const FEAT = { glare: 'Reflections', night: 'Night driving', blue: 'Blue light', scratch: 'Scratches', smudge: 'Smudges', water: 'Water', dust: 'Dust' };
   /* Each side is painted on a canvas from the photo itself, so grease blurs the real view and drops bend it.
      Strength is illustrative. */
   const W = 960, H = 720, photos = {};
@@ -90,8 +91,21 @@ const LensSim = (() => {
     g.translate(x, y); g.scale(1, -1); const k = Math.max(im.width, im.height), s = Math.max(a, b) * 2.6; g.drawImage(im, 0, im.height * .12, im.width, im.height * .7, -s * .6, -s / 2, s * 1.2, s); g.scale(1, -1); g.globalAlpha = 1;
     const v = g.createRadialGradient(0, -b * .1, b * .3, 0, 0, Math.max(a, b)); v.addColorStop(0, 'rgba(255,255,255,.08)'); v.addColorStop(.75, 'rgba(10,14,18,.08)'); v.addColorStop(1, 'rgba(10,14,18,.42)'); g.fillStyle = v; g.fillRect(-a, -b, a * 2, b * 2);
     g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(-a * .34, -b * .42, a * .17, b * .11, -.5, 0, 7); g.fill(); g.restore(); }
+  /* Night: the same headlights on both sides. Light that bounces between the two faces of a lens makes a second, faint light
+     on the opposite side of the lens centre: that ghost, a haze and a wider glow are what the coating reduces. */
+  const LIGHTS = [[.309, .592, 15, 38, '255,250,232', 1], [.47, .594, 10, 25, '255,250,232', 1], [.6, .594, 8, 18, '255,250,232', 1], [.698, .583, 5, 11, '255,250,232', 1], [.845, .612, 5, 14, '255,58,40', .35]];   // x, y, size, half gap, colour, glow
+  function night(g, [amt, tone], layerOnly) {
+    const glow = (x, y, R, col, a) => { const q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(.25, `rgba(${col},${a * .45})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2); };
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [fx, fy, s, gap, col, k] of LIGHTS) for (const d of [-gap, gap]) { const x = fx * W + d, y = fy * H, gx = W - x, gy = .92 * H - y;   // ghost mirrored through the lens centre (.5, .46)
+      if (layerOnly) { glow(gx, gy, s * 5, tone, amt * .55); glow(gx, gy, s * 1.7, tone, amt); glow(W * .5 + (gx - W * .5) * .55, gy - H * .07, s * 3.4, tone, amt * .4); }
+      else { glow(x, y, s * 3.2, col, .95); glow(x, y, s * 1.3, '255,255,255', 1); glow(x, y, s * (5 + 9 * amt), col, (.14 + .2 * amt) * k);
+        if (amt > .3) for (const t of [.35, 1.92, 3.49, 5.06]) { const q = g.createLinearGradient(x, y, x + Math.cos(t) * s * 15 * amt, y + Math.sin(t) * s * 15 * amt); q.addColorStop(0, `rgba(${col},${.4 * amt * k})`); q.addColorStop(1, `rgba(${col},0)`); g.strokeStyle = q; g.lineWidth = s * .22; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(t) * s * 15 * amt, y + Math.sin(t) * s * 15 * amt); g.stroke(); } } }
+    if (layerOnly) { glow(W * .62, H * .4, W * .6, tone, amt * .22); glow(W * .2, H * .42, W * .5, tone, amt * .16); }
+    g.restore(); }
   async function paint(cv) {
-    const f = cv.dataset.f, id = cv.dataset.c, lv = id ? 1 : 0, bead = cv.dataset.bead, im = await photo(IMG.in), g = cv.getContext('2d'), r = rng(f.length * 977 + 7 + (bead ? 31 * bead : 0)), n = { scratch: id ? CZ[id].scratch : 70, smudge: id ? (CZ[id].clean ? 0 : 1) : 6, water: 70, dust: id ? 14 : 240 }[f] || 0;
+    const f = cv.dataset.f, id = cv.dataset.c, lv = id ? 1 : 0, bead = cv.dataset.bead, im = await photo(f === 'night' ? IMG.night : IMG.in), g = cv.getContext('2d'), r = rng(f.length * 977 + 7 + (bead ? 31 * bead : 0)), n = { scratch: id ? CZ[id].scratch : 70, smudge: id ? (CZ[id].clean ? 0 : 1) : 6, water: 70, dust: id ? 14 : 240 }[f] || 0;
+    if (f === 'night') { const n2 = id ? CZ[id].night : ui.base === 'none' ? [.95, '255,255,255'] : [.42, '150,255,190']; if (!bead) cover(g, im); night(g, n2, !!bead); cv.classList.add('is-on'); return; }
     if (!bead) cover(g, im);
     if (f === 'smudge' && n) grease(g, im, r, n, lv > 0);
     const soft = layer(); if (f === 'water') blurred(soft.getContext('2d'), im);
@@ -113,11 +127,11 @@ const LensSim = (() => {
     const ORDER = Object.keys(CZ), list = opts.filter((o) => CZ[o.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)); if (!list.length) return '';
     if (ui.ckey !== pick) { ui.ckey = pick; ui.coat = null; }
     const cur = list.find((o) => o.id === (ui.coat || pick)) || list[0], c = CZ[cur.id], f = ui.feat;
-    const cv = (id, bead) => `<canvas width="${W}" height="${H}" data-f="${f}" data-c="${id}"${bead ? ` data-bead="${bead}" class="sim__bead"` : ''} aria-hidden="true"></canvas>`;
+    const cv = (id, bead) => `<canvas width="${W}" height="${H}" data-f="${f}" data-c="${id}"${bead ? ` data-bead="${bead}" class="${f === 'night' ? 'sim__drift' : 'sim__bead'}"` : ''} aria-hidden="true"></canvas>`;
     const ghost = ([tone, o]) => `<img class="sim__ghost sim__ghost--${tone}" src="${IMG.out}" alt="" style="--o:${o}"><i class="sim__flare sim__flare--${tone}" style="--o:${Math.min(1, o * 3.2)}"></i>`;
-    const left = cv(cur.id) + (c.warm ? '<i class="sim__warm"></i>' : '') + (f === 'glare' ? ghost(c.g) : f === 'blue' && c.warm ? ghost([c.g[0], .08]) : f === 'water' ? cv(cur.id, 1) + cv(cur.id, 2) : '') + (c.warm && (f === 'glare' || f === 'blue') ? '<i class="sim__violet"></i>' : '');
+    const left = cv(cur.id) + (c.warm ? `<i class="sim__warm"${f === 'night' ? ' style="opacity:.45"' : ''}></i>` : '') + (f === 'glare' ? ghost(c.g) : f === 'blue' && c.warm ? ghost([c.g[0], .08]) : f === 'water' ? cv(cur.id, 1) + cv(cur.id, 2) : f === 'night' ? cv(cur.id, 1) : '') + (c.warm && (f === 'glare' || f === 'blue') ? '<i class="sim__violet"></i>' : '');
     // No anti-reflective: white reflections are always there, whatever tab is open. 8% = 4% per surface of a 1.5 lens, ((1.5 - 1) / (1.5 + 1))² twice.
-    const bare = ui.base === 'none', right = cv('') + (bare ? ghost(['white', f === 'glare' ? .42 : .2]) : f === 'glare' ? ghost(['green', .2]) : '');
+    const bare = ui.base === 'none', right = cv('') + (f === 'night' ? cv('', 1) : bare ? ghost(['white', f === 'glare' ? .42 : .2]) : f === 'glare' ? ghost(['green', .2]) : '');
     return `<p class="eyebrow sim__t">See the difference</p>
       <div class="choice-row">${list.map((o) => `<button class="tab" data-sim="coat" data-v="${o.id}" aria-pressed="${o === cur}">${esc(o.name.replace('Crizal ', ''))}</button>`).join('')}</div>
       <div class="pd__stage sim__stage" style="--x:${ui.x}%"><div class="pd__side">${left}</div><div class="pd__side pd__r">${right}</div>
@@ -125,12 +139,12 @@ const LensSim = (() => {
         <span class="pd__handle" aria-hidden="true">⟷</span><input type="range" min="0" max="100" value="${ui.x}" aria-label="Drag to compare ${esc(cur.name)} with a lens with ${bare ? 'no' : 'regular'} anti-reflective"></div>
       <div class="choice-row sim__base"><span>Compare with</span>${[['ar', 'Regular anti-reflective'], ['none', 'No anti-reflective']].map(([v, n]) => `<button class="tab" data-sim="base" data-v="${v}" aria-pressed="${ui.base === v}">${n}</button>`).join('')}</div>
       <div class="choice-row">${Object.entries(FEAT).map(([id, n]) => `<button class="tab" data-sim="feat" data-v="${id}" aria-pressed="${f === id}">${n}</button>`).join('')}</div>
-      <p class="sim__say" role="status"><b>${FEAT[f]}:</b> ${c.f[f][1]}${bare && f === 'glare' ? ' With no anti-reflective, a standard 1.5 lens bounces back about 8% of the light.' : ''}</p>
+      <p class="sim__say" role="status"><b>${FEAT[f]}:</b> ${c.f[f][1]}${bare && f === 'glare' ? ' With no anti-reflective, a standard 1.5 lens bounces back about 8% of the light.' : bare && f === 'night' ? ' With no anti-reflective, headlights bounce inside the lens and show up as second lights.' : ''}</p>
       ${f === 'blue' ? rays(!!c.warm) : ''}
       <p class="sim__best">${esc(cur.name)} is best for <b>${c.best}</b>.</p>
-      <dl class="sim__facts">${Object.entries(FEAT).map(([id, n]) => `<div${c.f[id][2] ? ' class="top"' : ''}><dt>${n}</dt><dd>${c.f[id][0]}</dd></div>`).join('')}<div><dt>UV from behind</dt><dd>Protects</dd></div></dl>
+      <dl class="sim__facts">${Object.entries(FEAT).filter(([id]) => c.f[id][0]).map(([id, n]) => `<div${c.f[id][2] ? ' class="top"' : ''}><dt>${n}</dt><dd>${c.f[id][0]}</dd></div>`).join('')}<div><dt>UV from behind</dt><dd>Protects</dd></div></dl>
       <button class="tab sim__pick" data-sim="pick" data-step="coat" data-id="${cur.id}"${cur.id === pick ? ' disabled' : ''}>${cur.id === pick ? 'This is your choice ✓' : `Choose ${esc(cur.name)} · +${fmt(cur.price)}`}</button>
-      <p class="fine">Pictures are simulated and made stronger so you can see it; the lens on the right is an example, not a lab test. Facts from Essilor. Blue-violet light means 400 to 455 nm.</p>`;
+      <p class="fine">Pictures are simulated and made stronger so you can see it; the lens on the right is an example, not a lab test. Facts from Essilor. ${f === 'night' ? 'A coating cuts reflections in your lenses, but it cannot remove all glare from headlights.' : 'Blue-violet light means 400 to 455 nm.'}</p>`;
   }
 
   // One listener per rendered box. redraw = draw only this box again; onPick(step, option id, colour) = a real choice.
