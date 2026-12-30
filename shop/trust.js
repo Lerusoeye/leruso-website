@@ -13,5 +13,11 @@ window.Trust = (() => {
       <blockquote>“Knowledgeable, patient and never rushed.”<cite>Google review</cite></blockquote>
       <blockquote>“Excellent service, quality designer glasses &amp; great atmosphere.”<cite>Google review</cite></blockquote></div></section>`;
 
+  // Our own verified ratings, shown beside Google's once there are at least 25 (fewer looks thin). Every rating counts.
+  fetch('https://book.lerusoeyewear.com/api/ratings').then((r) => r.json()).then(({ n, avg }) => { if (n < 25) return;
+    const put = () => document.querySelectorAll('.trust__stars:not([data-own])').forEach((a) => { a.dataset.own = 1;
+      a.insertAdjacentHTML('afterend', `<span class="trust__own"><b>${avg.toFixed(1)}</b> from ${n} verified ratings by Leruso customers</span>`); });
+    put(); new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); }).catch(() => {});
+
   return { list, who, STARS };
 })();

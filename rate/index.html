@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How did we do? — Leruso Eyewear</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../shop/shop.css">
+<style>
+.rate { max-width: 520px; margin: 0 auto; padding: 48px 20px 64px; text-align: center; font: 400 16px/1.6 var(--sans); color: #1d1a15; }
+.rate h1, .rate h2 { font: 400 38px/1.1 var(--serif); margin: 0 0 10px; }
+.stars { display: flex; justify-content: center; gap: 4px; margin: 18px 0 6px; }
+.star { width: 56px; height: 56px; border: 0; background: none; padding: 0; cursor: pointer; font: 400 46px/56px Georgia, serif; color: #ddd3c0; transition: color .2s, transform .2s; }
+.star.on { color: #c08f3c; } .star:hover { transform: scale(1.1); } .star:focus-visible { outline: 2px solid #8c6a2c; border-radius: 8px; }
+.rate textarea { width: 100%; min-height: 84px; padding: 12px; border: 1px solid rgba(29, 26, 21, .3); border-radius: 8px; font: 400 16px/1.5 var(--sans); background: #fff; color: #1d1a15; }
+.rate label { display: block; text-align: left; font-size: 14px; margin: 22px 0 10px; }
+.rate .go { min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid #a9823d; background: #8c6a2c; color: #fff; font: 500 15px/1 var(--sans); cursor: pointer; }
+.rate .google { display: inline-block; margin-top: 26px; color: #6f5220; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .star { transition: none; } }</style>
+</head>
+<body class="shop-light">
+<header class="shop-nav"><a href="/" class="nav__logo" aria-label="Leruso Eyewear home">LERUSO<span>EYEWEAR</span></a></header>
+<main class="rate">
+  <h1 id="title">How did we do?</h1>
+  <p id="msg" role="status">Tap a star to rate us.</p>
+  <div class="stars" id="stars"></div>
+  <form id="more" hidden>
+    <label>Anything you want to tell us? (optional)<textarea id="comment" maxlength="600"></textarea></label>
+    <button class="go">Send my note</button>
+    <br><a class="google" href="https://g.page/r/CWMD-nSmygu4EBM/review" target="_blank" rel="noopener">Share it on Google too</a>
+  </form>
+  <p>Questions? <a href="tel:+19058814123">(905) 881-4123</a></p>
+</main>
+<script>
+// The star tapped in the email is saved as soon as the page opens. t = the customer's own link, s = stars.
+const API = (location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8431' : 'https://book.lerusoeyewear.com') + '/api/rate';
+const q = new URLSearchParams(location.search), t = q.get('t') || '', $ = (i) => document.getElementById(i);
+$('stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" class="star" data-n="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('');
+const show = (n) => document.querySelectorAll('.star').forEach((b) => { b.classList.toggle('on', +b.dataset.n <= n); b.setAttribute('aria-pressed', +b.dataset.n === n); });
+async function save(data) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, ...data }) }), j = await r.json();
+  if (!r.ok) throw new Error(j.error); return j;
+}
+const fail = (e) => { $('msg').textContent = /fetch|load/i.test(e.message) ? 'That did not save. Please tap again.' : e.message; };
+async function rate(n) {
+  show(n); $('msg').textContent = 'Saving…';
+  try { await save({ stars: n }); $('title').textContent = 'Thank you.'; $('more').hidden = false;
+    $('msg').textContent = n > 3 ? 'Your rating is saved. You can change it by tapping another star.' : 'Your rating is saved. We are sorry it was not better. Tell us what happened and we will call you.';
+  } catch (e) { show(0); fail(e); }
+}
+$('stars').addEventListener('click', (e) => { const b = e.target.closest('.star'); if (b) rate(+b.dataset.n); });
+$('more').addEventListener('submit', async (e) => { e.preventDefault(); const comment = $('comment').value.trim(); if (!comment) return;
+  try { await save({ comment }); $('comment').value = ''; $('msg').textContent = 'We got your note. Thank you.'; } catch (x) { fail(x); } });
+if (+q.get('s') >= 1 && +q.get('s') <= 5) rate(+q.get('s'));
+</script>
+</body>
+</html>
