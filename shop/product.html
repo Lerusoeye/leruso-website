@@ -232,11 +232,13 @@
     showPhoto('../' + c.img);
     document.querySelectorAll('.thumbs button').forEach((x) => x.setAttribute('aria-current', 'false'));
   }
+  // `bo` = back-ordered at the maison (set by _source/catalog/apply_check.py at each supplier check).
+  const backOrder = () => (inStore ? 0 : (cols[state.colour] && cols[state.colour].bo) || 0);   // 1 = 14-21 business days, 2 = the maison says 4 weeks or more
   function renderShip() {
-    if (!units.length || p.kind === 'contacts') return;
-    inStore = !!unitFor(state.colour);
+    if (p.kind === 'contacts' || !(units.length || cols.some((c) => c.bo))) return;
+    if (units.length) inStore = !!unitFor(state.colour);
     $('#ship').className = 'ship' + (inStore ? ' ship--stock' : '');
-    $('#ship').textContent = inStore ? 'In the boutique · ships in 1–2 days' + (cols[state.colour] && cols[state.colour].noPhoto ? ' · the photo may show another colour, we confirm it with you' : '') : 'This finish is a special order · ships in 10–14 business days (estimated)';
+    $('#ship').textContent = inStore ? 'In the boutique · ships in 1–2 days' + (cols[state.colour] && cols[state.colour].noPhoto ? ' · the photo may show another colour, we confirm it with you' : '') : backOrder() ? (backOrder() > 1 ? 'Back-ordered · 4 weeks or more, we confirm the date with you' : 'Back-ordered · ships in 14–21 business days (estimated)') : (units.length ? 'This finish is a special order' : 'Special order') + ' · ships in 10–14 business days (estimated)';
   }
   function renderPrice() { renderShip(); setLensSale(!!unitFor(state.colour));
     const s = saleNow();
@@ -659,7 +661,7 @@
       if (missing) return ($('#err').textContent = `Please choose a ${optOf(missing.id).name} colour.`);
       if (state.lensOn && state.rxWay === 'enter' && !(state.rx.odSph || state.rx.osSph)) return ($('#err').textContent = 'Please enter your prescription, or choose another option under "Your prescription".');
       Shop.bag.add({ slug: p.slug, brand: p.brand, title: p.title, kind: p.kind, b: brand || '', img: (p.images || [])[0] || '', config: summary() + rxSummary() + ((stockOffer() || {}).ok ? ' · Stock lens offer: ' + stockOffer().label : ''), price: items(),
-        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, final: !!(p.limited || p.clearance), deal: !!p.deal, contacts: lens });
+        taxable: taxable(), rx: p.kind === 'contacts' || state.lensOn, specialOrder: !inStore, backOrder: backOrder(), final: !!(p.limited || p.clearance), deal: !!p.deal, contacts: lens });
       $('#added').innerHTML = `<span role="status">Added to your bag.</span> <a class="btn btn--gold" style="margin-top:8px" href="/shop/bag/">Go to bag (${Shop.bag.get().length})</a>`;
     });
   }

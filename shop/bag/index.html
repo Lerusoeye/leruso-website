@@ -99,7 +99,7 @@
     $('#root').innerHTML = `<div class="bag">
       <section>${lines.map((l, i) => `<div class="line">
           <img src="/${esc(l.img)}" alt="">
-          <div><div class="line__b">${esc(l.brand)}</div><div class="line__t">${esc(l.title)}</div><div class="line__c">${esc(l.config)}${l.taxable ? ' · taxable' : ''}</div>${l.kind === 'contacts' ? '' : `<div class="line__c">${l.specialOrder ? 'Special order · about 10–14 business days' : 'In the boutique · ships in 1–2 business days'}${l.rx ? ', plus 5–10 for your lenses' : ''}</div>`}
+          <div><div class="line__b">${esc(l.brand)}</div><div class="line__t">${esc(l.title)}</div><div class="line__c">${esc(l.config)}${l.taxable ? ' · taxable' : ''}</div>${l.kind === 'contacts' ? '' : `<div class="line__c">${l.backOrder ? (l.backOrder > 1 ? 'Back-ordered · 4 weeks or more, we confirm the date' : 'Back-ordered · about 14–21 business days') : l.specialOrder ? 'Special order · about 10–14 business days' : 'In the boutique · ships in 1–2 business days'}${l.rx ? ', plus 5–10 for your lenses' : ''}</div>`}
             <button class="line__x" data-rm="${i}">Remove</button></div>
           <div class="line__p">${fmt(l.price)}</div></div>`).join('')}
         <p style="margin-top:14px"><a href="/shop/" style="color:var(--gold-2);font-size:14px">← Keep shopping</a></p></section>
@@ -135,7 +135,7 @@
           <p class="fine" style="margin:0">By ordering you agree to our <a href="/policies/terms/" style="color:var(--gold-2)">Terms of Sale</a> and <a href="/policies/privacy/" style="color:var(--gold-2)">Privacy Policy</a>.</p>
           <button class="btn btn--gold" type="submit" id="send">${payNow ? 'Pay by card' : 'Request to buy'} · ${fmt(t.total)}</button>
           ${payNow ? `<button class="btn pp" type="submit" id="sendPP" value="paypal" aria-label="Pay with PayPal, ${fmt(t.total)}"><span>Pay with</span> <b>Pay<i>Pal</i></b></button>` : ''}
-          <p class="fine">${payNow ? 'Card and Apple Pay open a secure QuickBooks page. PayPal opens paypal.com. ' + (lines.some((l) => l.specialOrder) ? 'Special orders ship in about 10–14 business days. If one is back-ordered, you choose: wait, switch or a full refund.' : shipping ? 'We ship within 1–2 business days.' : 'We call you when it is ready to pick up.') : `No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day.`}</p>
+          <p class="fine">${payNow ? 'Card and Apple Pay open a secure QuickBooks page. PayPal opens paypal.com. ' + (lines.some((l) => l.specialOrder) ? `Special orders ship in about 10–14 business days${lines.some((l) => l.backOrder) ? ', back-ordered pieces take longer (see above)' : ''}. If a piece takes longer, you choose: wait, switch or a full refund.` : shipping ? 'We ship within 1–2 business days.' : 'We call you when it is ready to pick up.') : `No payment is taken here. We confirm your order${lines.some((l) => l.specialOrder) ? ' with the maison' : ''} and send a secure payment link, usually the same day.`}</p>
           ${Trust.list({ kind: onlyCL ? 'contacts' : 'frames', rx: lines.some((l) => l.rx), inStore: lines.every((l) => !l.specialOrder), final: lines.some((l) => l.final) })}
         </form></section></div>`;
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
@@ -164,7 +164,7 @@
       const r = await fetch(ORDER_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         items: lines.map((l) => ({ slug: l.slug, brand: l.brand, title: l.title, kind: l.kind, config: l.config, price: l.price, specialOrder: l.specialOrder, rx: l.kind === 'contacts' ? !l.taxable : !!l.rx, lens: l.contacts || undefined })),
         payNow: state.payNow, payWith: pp ? 'paypal' : undefined, code: state.code, ship: t.ship, address: $('#street') ? { street: v('street'), city: v('city'), prov: v('prov'), postal: v('postal') } : undefined,
-        config: `Items ${fmt(t.items)}${t.off ? ` (code ${state.code} −${fmt(t.off)})` : ''} · shipping ${fmt(t.ship)} · HST ${fmt(t.tax)}`, total: t.total,
+        config: `Items ${fmt(t.items)}${t.off ? ` (code ${state.code} −${fmt(t.off)})` : ''} · shipping ${fmt(t.ship)} · HST ${fmt(t.tax)}${lines.filter((l) => l.backOrder).map((l) => ` · BACK-ORDERED (${l.backOrder > 1 ? '4+ weeks' : '14–21 days'}): ${l.brand} ${l.title}`).join('')}`, total: t.total,
         first: v('first'), last: v('last'), email: v('email'), phone: v('phone'), delivery: state.delivery, rx: v('rx'), notes: v('notes'), website: v('website'), marketing: !!($('#mkt') && $('#mkt').checked),
         insurance: lines.some((l) => l.rx) ? { method: state.ins || 'none', company: v('insCo'), group: v('insGroup'), member: v('insId'), holder: v('insHolder'), relation: v('insRel'), consent: !!($('#insOk') && $('#insOk').checked) } : undefined }) });
       const j = await r.json().catch(() => ({}));

@@ -51,7 +51,7 @@
     const size = (p) => (p.sizes || []).join(' · ').replace(/ - /g, '-') || (p.size && p.size.lens_width ? `${p.size.lens_width}□${p.size.bridge_width || '–'}-${p.size.temple_length || '–'}` : '');
     const rows = [['Size', size], ['Shape', (p) => p.shape], ['Rim', (p) => p.rim], ['Material', (p) => p.material], ['Lenses', (p) => p.lens],
       ['Colours', (p) => (p.colours || []).length || ''], ['Made in', (p) => p.madeIn],
-      ['Availability', (p) => (p.inStore ? 'In the boutique · ships in 1–2 days' : 'Special order · 10–14 business days')]];
+      ['Availability', (p) => (p.inStore ? 'In the boutique · ships in 1–2 days' : (p.colours || []).length && p.colours.every((c) => c.bo) ? 'Back-ordered · 14–21 business days' : 'Special order · 10–14 business days')]];
     root.innerHTML = `<div class="cmp-grid" style="--n:${full.length}">${full.map((p) => {
       const href = `/shop/product.html?p=${encodeURIComponent(p.slug)}${p.b ? '&b=' + encodeURIComponent(p.b) : ''}`;
       return `<div class="cmp-col"><a href="${href}"><img src="/${esc((p.images || [])[0] || p.img)}" alt="${esc(p.brand + ' ' + p.title)}"></a>
