@@ -61,7 +61,7 @@
   <p class="footer__legal">© <span data-year>2026</span> Leruso Eyewear Inc. · Brand names are trademarks of their respective owners. · <a href="/policies/">Store policies</a> · <a href="/policies/terms/">Terms</a> · <a href="/policies/privacy/">Privacy</a> · <a href="/policies/#returns">Returns</a></p>
 </footer>
 
-<script src="../common.js?v=1228c"></script>
+<script src="../common.js?v=1231"></script>
 <script src="../trust.js?v=1230r"></script>
 <script>
 (async () => {
@@ -141,7 +141,12 @@
     document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { bag.remove(+b.dataset.rm); render(); }));
     $('#delivery').addEventListener('change', (e) => { state.delivery = e.target.value; keepForm(render); });
     if ($('#prov')) $('#prov').addEventListener('change', (e) => { state.prov = e.target.value; keepForm(render); });
-    $('#apply').addEventListener('click', () => { const c = $('#code').value.trim(); const ok = !c || lines.some((l) => codeDiscount(c, item(l), l.price));
+    $('#apply').addEventListener('click', async () => { const c = $('#code').value.trim();
+      if (/^LER-/i.test(c) && !Shop.oneUse[c.toUpperCase()]) {   // one-use code: ask the booking server
+        const j = await fetch(API + '/code?c=' + encodeURIComponent(c)).then((r) => r.json()).catch(() => ({ error: 'Could not check the code. Please try again.' }));
+        if (!j.ok) return ($('#err').textContent = j.error || 'That code isn’t valid.');
+        Shop.oneUse[c.toUpperCase()] = j.pct; }
+      const ok = !c || lines.some((l) => codeDiscount(c, item(l), l.price));
       state.code = ok ? c : ''; keepForm(render); if (!ok) $('#err').textContent = lines.some((l) => Shop.isSpecial(item(l))) ? 'Codes work on regular-price pieces. Yours already has a special price.' : 'That code isn’t valid for these items.'; });
     document.querySelectorAll('input[name="ins"]').forEach((r) => r.addEventListener('change', () => { state.ins = r.value; keepForm(render); }));
     $('#f').addEventListener('submit', (e) => { e.preventDefault(); send(lines, t, (e.submitter || {}).value === 'paypal'); });

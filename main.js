@@ -345,3 +345,6 @@ async function introAnimation() {
     });
   });
 }
+
+// Email list sign-up line + shop corner card (Dec 31)
+{ const s = document.createElement('script'); s.src = '/shop/signup.js?v=1231'; s.defer = true; document.head.append(s); }

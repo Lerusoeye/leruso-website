@@ -34,8 +34,11 @@ window.Shop = (() => {
   // Checkout code → discount amount on this item (0 if the code doesn't apply).
   // Parham Dec 28: codes are for regular-price pieces only. While a sale, clearance or online special is on for an item, no code works on it.
   const isSpecial = (item) => !!item.deal || promos.some((p) => !p.code && applies(p, item));
+  const oneUse = {};   // one-use welcome codes (LER-XXXXXX) the booking server said are good: code → %
   function codeDiscount(code, item, price) {
     if (isSpecial(item)) return null;
+    const u = oneUse[String(code || '').trim().toUpperCase()];
+    if (u) return item.smart || /meta/i.test(item.brand || '') ? null : { amount: Math.min(price, Math.round(price * u) / 100), label: `Welcome ${u}%` };
     const pr = promos.find((p) => p.code && p.code.toUpperCase() === String(code || '').trim().toUpperCase() && applies(p, item));
     return pr ? { amount: off(pr, price), label: pr.label } : null;
   }
@@ -90,5 +93,8 @@ window.Shop = (() => {
   }
   document.addEventListener('DOMContentLoaded', compareBar);
 
-  return { fmt, esc, brandSlug, promosReady, sale, lensPct, codeDiscount, isSpecial, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
+  return { fmt, esc, brandSlug, promosReady, sale, lensPct, codeDiscount, oneUse, isSpecial, priceHTML, brandItems, bag, badge, shippingFor, boxesToFree, SHIP, compare, compareBar };
 })();
+
+// Email list sign-up line + shop corner card (Dec 31)
+{ const s = document.createElement('script'); s.src = '/shop/signup.js?v=1231'; s.defer = true; document.head.append(s); }
