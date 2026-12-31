@@ -101,17 +101,18 @@
     all = cat.concat(extra);
   } catch { $('#grid').innerHTML = '<p class="empty">The collection could not load. Please call (905) 881-4123.</p>'; return; }
 
-  // Featured (Parham): pieces in the boutique first, then special orders. Within each, the most luxurious houses first,
-  // working down; inside a tier, houses are woven together and the higher-priced pieces lead.
-  const TIER = { 'Leisure Society': 1, 'Jacques Marie Mage': 1, 'T Henri': 1, 'Dita': 1, 'Fred': 1, 'Chopard': 1,
-    'Dior': 2, 'Tom Ford': 2, 'Gucci': 2, 'Saint Laurent': 2, 'Loewe': 2, 'Givenchy': 2,
-    'Montblanc': 3, 'Dunhill': 3, 'Versace': 3, 'Ralph Lauren': 3,
-    'Ray-Ban Meta': 4, 'Meta': 4, 'Ray-Ban': 4, 'Polo Ralph Lauren': 4, 'Ralph': 4,
-    'Jaguar': 5, 'Menrad': 5, '3.1 Phillip Lim': 5, 'Christian Roth': 5, 'Seraphin': 6, 'Ogi': 6, 'Innotec': 6, 'Kay Unger': 6, 'Kio Yamato': 6 };
-  const rank = {}, seen = {};
-  const byPrice = [...all].sort((a, c) => (c.price || 0) - (a.price || 0));
-  for (const p of byPrice) { const k = (p.inStore ? 'a' : 'b') + p.brand; seen[k] = (seen[k] || 0) + 1;
-    rank[p.slug] = (p.inStore ? 0 : 1e7) + (TIER[p.brand] || 4) * 1e6 + seen[k] * 100 + (p.brand.charCodeAt(0) % 50); }
+  // Featured (Parham Dec 31, like Sunglass Hut): pieces in the boutique first, then special orders. Within each, houses take
+  // turns and each house shows mid, then lower, then higher prices, so the first screen mixes every price level.
+  const TIER = { 'Jaguar': 5, 'Menrad': 5, '3.1 Phillip Lim': 5, 'Christian Roth': 5, 'Seraphin': 6, 'Ogi': 6, 'Innotec': 6, 'Kay Unger': 6, 'Kio Yamato': 6 };
+  const LEAD = ['Gucci', 'Ray-Ban', 'Dior', 'Saint Laurent', 'Leisure Society', 'Montblanc', 'Tom Ford', 'Givenchy', 'Loewe', 'Ray-Ban Meta', 'Dunhill', 'Jacques Marie Mage', 'Versace', 'Dita', 'Chopard', 'T Henri'];
+  const rank = {}, groups = {};
+  for (const p of all) (groups[(p.inStore ? 'a' : 'b') + p.brand] ||= []).push(p);
+  for (const [k, g] of Object.entries(groups)) {
+    g.sort((a, c) => (a.price || 0) - (c.price || 0));
+    const mid = g.length >> 1, low = TIER[k.slice(1)] ? 1 : 0, o = LEAD.indexOf(k.slice(1)); // budget houses: later, half as often
+    g.forEach((p, i) => { const d = i - mid, turn = d >= 0 ? 2 * d : -2 * d - 1; // mid, lower, higher, lower...
+      rank[p.slug] = (k[0] === 'a' ? 0 : 1e7) + (turn * (1 + low) + low) * 100 + (o < 0 ? 50 + p.brand.length : o); });
+  }
 
   // links from the home page: /shop/#glasses, #sunglasses go straight to that part of the collection; #contacts has its own page
   if (location.hash === '#contacts') { location.replace('/shop/contacts/'); return; }
